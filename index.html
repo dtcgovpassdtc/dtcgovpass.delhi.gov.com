@@ -21,11 +21,14 @@
 .fg{margin-bottom:12px}.r2{display:flex;gap:10px;margin-bottom:12px}.r2>div{flex:1}
 label{display:block;font-weight:bold;font-size:13.5px;margin-bottom:5px}label span{color:#e53935}
 input,select{width:100%;padding:10px;border:1px solid #cfd8dc;border-radius:5px;font-size:14px;background:#fff}input.grey{background:#e6e6e6;color:#222;font-weight:bold}
+.wm-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wm-st{font-size:12px;color:#37474f;font-weight:bold;margin-top:4px}
 .cap-r{display:flex;align-items:center;gap:24px;margin-bottom:14px;padding-left:6px}.cap-b{background:transparent;border:none;padding:6px 4px;margin-right:4px;font-size:24px;font-weight:700;letter-spacing:1.2px;color:#111;user-select:none}
 .ref{background:transparent;border:none;padding:0;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .ref svg{width:32px;height:32px;display:block}
 .btn{width:100%;border:none;padding:13px;font-size:15px;font-weight:bold;border-radius:5px;cursor:pointer;color:#fff;margin-top:6px}
 .btn-sm{width:auto;padding:7px 11px;font-size:12px;margin-top:6px;background:#00695c}
+.btn-rst{background:#546e7a}
 .b-org{background:#ec6a52}.b-grn{background:#00897b}.b-gry{background:#607d8b;display:none}
 .err{color:#d32f2f;font-size:13px;font-weight:bold;margin-top:8px;text-align:center;display:none}
 #passSec{display:none;flex:1;padding:16px 8px 34px;text-align:center}
@@ -101,6 +104,22 @@ body.desk-mode .ft{padding:38px 10px 24px;font-size:15px}
     <div><label>Valid From <span>*</span></label><input id="inFrom" value="05/07/2026" placeholder="DD/MM/YYYY"></div>
     <div><label>Valid To <span>*</span></label><input id="inTo" value="04/12/2026" placeholder="DD/MM/YYYY"></div>
   </div>
+  <div class="fg">
+    <label>Signature Photo</label>
+    <input type="file" id="inSignFile" accept="image/*" onchange="onSignFileChange(this)">
+    <div class="wm-row">
+      <button type="button" class="btn btn-sm btn-rst" onclick="resetSignPhoto()">Reset Default Sign (sign.jpg)</button>
+    </div>
+    <div class="wm-st" id="signStatus">Default Signature (sign.jpg)</div>
+  </div>
+  <div class="fg">
+    <label>Watermark Photo</label>
+    <input type="file" id="inWmFile" accept="image/*" onchange="onWmFileChange(this)">
+    <div class="wm-row">
+      <button type="button" class="btn btn-sm btn-rst" onclick="resetWatermarkPhoto()">Reset Default Watermark</button>
+    </div>
+    <div class="wm-st" id="wmStatus">Default DTC Watermark</div>
+  </div>
   <button type="button" class="btn btn-sm" onclick="shiftValidityMonth()">+1 Month Validity</button>
   <button type="button" class="btn b-grn" onclick="saveAll()">SAVE & GO TO LOGIN</button>
   <button type="button" class="btn b-gry" id="cancelBtn" onclick="goHome()">Cancel</button>
@@ -161,6 +180,8 @@ body.desk-mode .ft{padding:38px 10px 24px;font-size:15px}
 var LIVE_WEBSITE_LINK="https://dtcgouvpassdtc.github.io/dtcgouvpass.delhi.gov.com/";
 var REQUIRED_CAPTCHAS=1;
 var cap="",taps=0,capPassed=0;
+var draftWatermark="";
+var draftSign="";
 var DEFAULT_PASS={
   name:"CHANDAN",
   passType:"Student All route AC/Non AC",
@@ -183,6 +204,54 @@ try{idx=parseInt(localStorage.getItem("chandanActivePassIdx")||"0",10);}catch(e)
 if(isNaN(idx)||idx<0||idx>=passes.length)idx=0;
 
 function $(i){return document.getElementById(i)}
+
+function updateSignStatusLabel(signSrc){
+  if(!$("signStatus"))return;
+  if(signSrc&&signSrc!==DEFAULT_PASS.sign){
+    $("signStatus").innerText="Custom Signature Photo Selected";
+  }else{
+    $("signStatus").innerText="Default Signature (sign.jpg)";
+  }
+}
+
+function onSignFileChange(input){
+  var file=input&&input.files&&input.files[0];
+  if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    draftSign=e.target&&e.target.result?e.target.result:DEFAULT_PASS.sign;
+    updateSignStatusLabel(draftSign);
+  };
+  reader.readAsDataURL(file);
+}
+
+function resetSignPhoto(){
+  draftSign=DEFAULT_PASS.sign;
+  if($("inSignFile"))$("inSignFile").value="";
+  updateSignStatusLabel(draftSign);
+}
+
+function updateWmStatusLabel(wmSrc){
+  if(!$("wmStatus"))return;
+  $("wmStatus").innerText=wmSrc?"Custom Watermark Photo Selected":"Default DTC Watermark";
+}
+
+function onWmFileChange(input){
+  var file=input&&input.files&&input.files[0];
+  if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    draftWatermark=e.target&&e.target.result?e.target.result:"";
+    updateWmStatusLabel(draftWatermark);
+  };
+  reader.readAsDataURL(file);
+}
+
+function resetWatermarkPhoto(){
+  draftWatermark="";
+  if($("inWmFile"))$("inWmFile").value="";
+  updateWmStatusLabel("");
+}
 
 function addOneMonthToDateStr(str){
   var parts=(str||"").trim().split("/");
@@ -312,6 +381,12 @@ function loadSetup(v){
   $("inMob").value=p.mobile||DEFAULT_PASS.mobile;
   $("inFrom").value=p.fromDate||DEFAULT_PASS.fromDate;
   $("inTo").value=p.toDate||DEFAULT_PASS.toDate;
+  draftSign=p.sign||DEFAULT_PASS.sign;
+  if($("inSignFile"))$("inSignFile").value="";
+  updateSignStatusLabel(draftSign);
+  draftWatermark=p.watermark||"";
+  if($("inWmFile"))$("inWmFile").value="";
+  updateWmStatusLabel(draftWatermark);
 }
 
 function onSetupChg(v){
@@ -326,88 +401,4 @@ function onLoginChg(v){
   var p=passes[idx]||DEFAULT_PASS;
   $("lPass").value=p.passNo||DEFAULT_PASS.passNo;
   $("lMob").value="";
-  $("lCap").value="";
-  $("lErr").style.display="none";
-  genCap();
-}
-
-function openEdit(mode){
-  fillSel();
-  $("setupSel").value=idx;
-  loadSetup(""+idx);
-  $("setupTitle").innerText=(mode==="phone")?"Register Phone Number":"Setup Name, Filter & Dates";
-  $("cancelBtn").style.display="block";
-  $("loginSec").style.display=$("passSec").style.display="none";
-  $("upSec").style.display="block";
-  if(mode==="phone"){
-    setTimeout(function(){$("inMob").focus();$("inMob").select();},80);
-  }
-}
-
-function goHome(){
-  closeOverlays();
-  capPassed=0;
-  fillSel();
-  var p=passes[idx]||passes[0]||DEFAULT_PASS;
-  $("lPass").value=p.passNo||DEFAULT_PASS.passNo;
-  $("lMob").value="";
-  $("lCap").value="";
-  $("lErr").style.display="none";
-  genCap();
-  $("navTitle").innerText="Home";
-  $("upSec").style.display=$("passSec").style.display="none";
-  $("loginSec").style.display="block";
-}
-
-function saveAll(){
-  var n=$("inName").value.trim();
-  var flt=($("inFilter").value.trim()||DEFAULT_PASS.passType);
-  var p=($("inPass").value.trim()||DEFAULT_PASS.passNo);
-  var m=$("inMob").value.replace(/\D/g,"").trim();
-  var f=$("inFrom").value.trim();
-  var t=$("inTo").value.trim();
-  if(!n||!flt||!p||m.length!==10||!f||!t){$("upErr").style.display="block";return}
-  $("upErr").style.display="none";
-  var sv=parseInt($("setupSel").value,10);
-  if(isNaN(sv)||!passes[sv])sv=idx;
-  var existing=passes[sv]||DEFAULT_PASS;
-  var obj={
-    name:n,
-    passType:flt,
-    passNo:p,
-    mobile:m,
-    fromDate:f,
-    toDate:t,
-    photo:existing.photo||DEFAULT_PASS.photo||"",
-    watermark:existing.watermark||"",
-    sign:existing.sign||DEFAULT_PASS.sign||""
-  };
-  idx=sv;
-  passes[idx]=obj;
-  try{
-    localStorage.setItem("chandanAllPassesList",JSON.stringify(passes));
-    localStorage.setItem("chandanActivePassIdx",idx);
-  }catch(e){}
-  goHome();
-}
-
-function secret(){if(++taps>=3){taps=0;openEdit('all')}setTimeout(function(){taps=0},1500)}
-
-function genCap(){
-  var c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
-  cap="";
-  for(var i=0;i<6;i++)cap+=c[Math.floor(Math.random()*c.length)];
-  if($("capTxt"))$("capTxt").innerText=cap;
-}
-
-function applyWatermarkStyle(wmSrc){
-  var el=$("wmBox");
-  if(wmSrc){
-    el.style.backgroundImage="url('"+wmSrc+"')";
-    el.style.backgroundSize="cover";
-    el.style.backgroundRepeat="no-repeat";
-    el.style.backgroundPosition="center";
-    el.style.opacity="0.45";
-    el.style.mixBlendMode="multiply";
-  }else{
-    el.style.backgroundImage='url("data:image/s
+  $("lCap").value=
