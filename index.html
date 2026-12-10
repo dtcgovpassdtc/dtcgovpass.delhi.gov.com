@@ -33,11 +33,11 @@ input,select{width:100%;padding:10px;border:1px solid #cfd8dc;border-radius:5px;
 .pt{font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;font-stretch:expanded;font-size:14.5px;font-weight:900;letter-spacing:0.45px;-webkit-text-stroke:0.35px #111;margin:5px 0 10px}
 .pn{font-size:18.5px;font-weight:800;letter-spacing:0.2px;-webkit-text-stroke:0.3px #111;margin:10px 0}@keyframes blk{50%{opacity:.25}}.png{color:#2e7d32;font-size:inherit;font-weight:800;-webkit-text-stroke:0;animation:blk 1.5s infinite}
 .val{color:#d32f2f;font-size:17px;font-weight:bold;margin:8px 0 24px}
-.bot{display:flex;border-top:1px solid #dcdcdc;background:#fff;min-height:132px;margin-bottom:6px}
-.bl{flex:1;border-right:1px solid #dcdcdc;padding:12px 14px;display:flex;align-items:center;justify-content:flex-start}.br{flex:1;padding:10px 12px;display:flex;justify-content:flex-end;align-items:center}
-.qr-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:4px;background:#fff}
-#qrcode{display:inline-flex;align-items:center;justify-content:center;width:106px;height:106px;background:#fff}
-#qrcode img,#qrcode canvas{display:block;width:106px;height:106px}
+.bot{display:flex;border-top:1px solid #dcdcdc;background:#fff;min-height:122px;margin-bottom:6px}
+.bl{flex:1;border-right:1px solid #dcdcdc;padding:12px 14px;display:flex;align-items:center;justify-content:flex-start}.br{flex:1;padding:10px 14px;display:flex;justify-content:flex-end;align-items:center}
+.qr-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:3px;background:#fff}
+#qrcode{display:inline-flex;align-items:center;justify-content:center;width:90px;height:90px;background:#fff}
+#qrcode img,#qrcode canvas{display:block;width:90px;height:90px}
 .sg{width:125px;height:65px;object-fit:contain;mix-blend-mode:multiply;clip-path:inset(0 18% 0 18%);display:none}
 .ft{background:#009688;color:#111;text-align:center;padding:34px 10px 22px;font-size:13.5px;font-weight:bold;margin-top:auto}
 
@@ -52,9 +52,9 @@ body.desk-mode .ph{width:166px;height:186px;margin:0 auto 12px}
 body.desk-mode .pt{font-size:15px;letter-spacing:0.5px}
 body.desk-mode .pn{font-size:19px}
 body.desk-mode .val{font-size:16.5px;margin:8px 0 26px}
-body.desk-mode .bot{min-height:136px;margin-bottom:8px}
+body.desk-mode .bot{min-height:126px;margin-bottom:8px}
 body.desk-mode .bl{padding:12px 16px}
-body.desk-mode .br{padding:10px 14px}
+body.desk-mode .br{padding:10px 16px}
 body.desk-mode .ft{padding:38px 10px 24px;font-size:15px}
 </style>
 </head>
@@ -122,7 +122,7 @@ body.desk-mode .ft{padding:38px 10px 24px;font-size:15px}
         <div class="pt">Student All route AC/Non AC</div>
         <div class="pn">Bus Pass No. <span class="png" id="dPass">7502072642635</span></div>
         <div class="val">Valid from <span id="dFrom">05/07/2026</span> to <span id="dTo">04/12/2026</span></div>
-        <div class="bot"><div class="bl"><img id="cSign" class="sg" alt="Signature"></div><div class="br"><a class="qr-link" id="qrLink" href="https://dtcgouvpassdtc.github.io/dtcgouvpass.delhi.gov.com/" target="_blank" rel="noopener noreferrer"><div id="qrcode"></div></a></div></div>
+        <div class="bot"><div class="bl"><img id="cSign" class="sg" alt="Signature"></div><div class="br"><a class="qr-link" id="qrLink" href="https://dtcgovpassdtc.github.io/dtcgovpass.delhi.gov.com/" target="_blank" rel="noopener noreferrer"><div id="qrcode"></div></a></div></div>
       </div>
     </div>
   </div>
@@ -130,7 +130,7 @@ body.desk-mode .ft{padding:38px 10px 24px;font-size:15px}
 <div class="ft">Copyright &copy; - Delhi e-Governance Society <span id="ftYr">2024</span></div>
 
 <script>
-var LIVE_WEBSITE_LINK="https://dtcgouvpassdtc.github.io/dtcgouvpass.delhi.gov.com/";
+var LIVE_WEBSITE_LINK="https://dtcgovpassdtc.github.io/dtcgovpass.delhi.gov.com/";
 var REQUIRED_CAPTCHAS=1;
 var cap="",taps=0,capPassed=0;
 var DEFAULT_PASS={
@@ -162,7 +162,7 @@ function getLiveWebsiteUrl(){
   if(window.location&&window.location.protocol&&window.location.protocol.indexOf("http")===0){
     return window.location.href.split("#")[0].split("?")[0];
   }
-  return "https://dtcgouvpassdtc.github.io/dtcgouvpass.delhi.gov.com/";
+  return "https://dtcgovpassdtc.github.io/dtcgovpass.delhi.gov.com/";
 }
 
 function renderQrCode(){
@@ -174,15 +174,15 @@ function renderQrCode(){
   box.innerHTML="";
   if(typeof QRCode==="function"){
     try{
-      new QRCode(box,{text:url,width:106,height:106,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.L});
+      new QRCode(box,{text:url,width:90,height:90,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.L});
       return;
     }catch(e){}
   }
   var img=document.createElement("img");
   img.alt="QR Code";
-  img.width=106;
-  img.height=106;
-  img.src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&ecc=L&data="+encodeURIComponent(url);
+  img.width=90;
+  img.height=90;
+  img.src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=3&ecc=L&data="+encodeURIComponent(url);
   box.appendChild(img);
 }
 
