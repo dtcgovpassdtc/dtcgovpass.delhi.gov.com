@@ -33,11 +33,11 @@ input,select{width:100%;padding:10px;border:1px solid #cfd8dc;border-radius:5px;
 .pt{font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;font-stretch:expanded;font-size:14.5px;font-weight:900;letter-spacing:0.45px;-webkit-text-stroke:0.35px #111;margin:5px 0 10px}
 .pn{font-size:18.5px;font-weight:800;letter-spacing:0.2px;-webkit-text-stroke:0.3px #111;margin:10px 0}@keyframes blk{50%{opacity:.25}}.png{color:#2e7d32;font-size:inherit;font-weight:800;-webkit-text-stroke:0;animation:blk 1.5s infinite}
 .val{color:#d32f2f;font-size:17px;font-weight:bold;margin:8px 0 24px}
-.bot{display:flex;border-top:1px solid #dcdcdc;background:#fff;min-height:116px;margin-bottom:6px}
-.bl{flex:1;border-right:1px solid #dcdcdc;padding:12px 14px;display:flex;align-items:center;justify-content:flex-start}.br{flex:1;padding:12px 14px;display:flex;justify-content:flex-end;align-items:center}
-.qr-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-#qrcode{display:inline-flex;align-items:center;justify-content:center;width:78px;height:78px;background:#fff}
-#qrcode img,#qrcode canvas{display:block;width:78px;height:78px}
+.bot{display:flex;border-top:1px solid #dcdcdc;background:#fff;min-height:132px;margin-bottom:6px}
+.bl{flex:1;border-right:1px solid #dcdcdc;padding:12px 14px;display:flex;align-items:center;justify-content:flex-start}.br{flex:1;padding:10px 12px;display:flex;justify-content:flex-end;align-items:center}
+.qr-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:4px;background:#fff}
+#qrcode{display:inline-flex;align-items:center;justify-content:center;width:106px;height:106px;background:#fff}
+#qrcode img,#qrcode canvas{display:block;width:106px;height:106px}
 .sg{width:125px;height:65px;object-fit:contain;mix-blend-mode:multiply;clip-path:inset(0 18% 0 18%);display:none}
 .ft{background:#009688;color:#111;text-align:center;padding:34px 10px 22px;font-size:13.5px;font-weight:bold;margin-top:auto}
 
@@ -52,9 +52,9 @@ body.desk-mode .ph{width:166px;height:186px;margin:0 auto 12px}
 body.desk-mode .pt{font-size:15px;letter-spacing:0.5px}
 body.desk-mode .pn{font-size:19px}
 body.desk-mode .val{font-size:16.5px;margin:8px 0 26px}
-body.desk-mode .bot{min-height:120px;margin-bottom:8px}
+body.desk-mode .bot{min-height:136px;margin-bottom:8px}
 body.desk-mode .bl{padding:12px 16px}
-body.desk-mode .br{padding:12px 16px}
+body.desk-mode .br{padding:10px 14px}
 body.desk-mode .ft{padding:38px 10px 24px;font-size:15px}
 </style>
 </head>
@@ -174,15 +174,15 @@ function renderQrCode(){
   box.innerHTML="";
   if(typeof QRCode==="function"){
     try{
-      new QRCode(box,{text:url,width:78,height:78,correctLevel:QRCode.CorrectLevel.M});
+      new QRCode(box,{text:url,width:106,height:106,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.L});
       return;
     }catch(e){}
   }
   var img=document.createElement("img");
   img.alt="QR Code";
-  img.width=78;
-  img.height=78;
-  img.src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data="+encodeURIComponent(url);
+  img.width=106;
+  img.height=106;
+  img.src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&ecc=L&data="+encodeURIComponent(url);
   box.appendChild(img);
 }
 
