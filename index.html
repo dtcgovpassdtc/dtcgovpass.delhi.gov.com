@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>E-Bus Pass</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#d9f3f2;display:flex;flex-direction:column;min-height:100vh}
 .nav{background:#fff;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #b2dfdb;user-select:none}
@@ -41,11 +40,11 @@ input,select{width:100%;padding:10px;border:1px solid #cfd8dc;border-radius:5px;
 .pt{font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;font-stretch:expanded;font-size:14.5px;font-weight:900;letter-spacing:0.45px;-webkit-text-stroke:0.35px #111;margin:5px 0 10px}
 .pn{font-size:18.5px;font-weight:800;letter-spacing:0.2px;-webkit-text-stroke:0.3px #111;margin:10px 0}@keyframes blk{50%{opacity:.25}}.png{color:#2e7d32;font-size:inherit;font-weight:800;-webkit-text-stroke:0;animation:blk 1.5s infinite}
 .val{color:#d32f2f;font-size:17px;font-weight:bold;margin:8px 0 24px}
-.bot{display:flex;border-top:1px solid #dcdcdc;background:#fff;min-height:122px;margin-bottom:6px}
-.bl{flex:1;border-right:1px solid #dcdcdc;padding:12px 14px;display:flex;align-items:center;justify-content:flex-start}.br{flex:1;padding:10px 14px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:4px}
-.qr-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:3px;background:#fff;border:1px solid #eee}
-#qrcode{display:inline-flex;align-items:center;justify-content:center;width:90px;height:90px;background:#fff}
-#qrcode img,#qrcode canvas{display:block;width:90px;height:90px}
+.bot{display:flex;border-top:1px solid #dcdcdc;background:#fff;min-height:136px;margin-bottom:6px}
+.bl{flex:1;border-right:1px solid #dcdcdc;padding:12px 14px;display:flex;align-items:center;justify-content:flex-start}.br{flex:1;padding:10px 12px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:4px}
+.qr-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:6px;background:#fff;border:1px solid #e0e0e0}
+#qrcode{display:inline-flex;align-items:center;justify-content:center;width:112px;height:112px;background:#fff}
+#qrcode canvas,#qrcode img{display:block;width:112px;height:112px;image-rendering:pixelated}
 .qr-cap{font-size:10.5px;color:#00695c;font-weight:bold;text-decoration:underline}
 .sg{width:125px;height:65px;object-fit:contain;mix-blend-mode:multiply;clip-path:inset(0 18% 0 18%);display:none}
 .ft{background:#009688;color:#111;text-align:center;padding:34px 10px 22px;font-size:13.5px;font-weight:bold;margin-top:auto}
@@ -61,9 +60,9 @@ body.desk-mode .ph{width:166px;height:186px;margin:0 auto 12px}
 body.desk-mode .pt{font-size:15px;letter-spacing:0.5px}
 body.desk-mode .pn{font-size:19px}
 body.desk-mode .val{font-size:16.5px;margin:8px 0 26px}
-body.desk-mode .bot{min-height:126px;margin-bottom:8px}
+body.desk-mode .bot{min-height:140px;margin-bottom:8px}
 body.desk-mode .bl{padding:12px 16px}
-body.desk-mode .br{padding:10px 16px}
+body.desk-mode .br{padding:10px 14px}
 body.desk-mode .ft{padding:38px 10px 24px;font-size:15px}
 </style>
 <script>
@@ -224,6 +223,276 @@ if(isNaN(idx)||idx<0||idx>=passes.length)idx=0;
 
 function $(i){return document.getElementById(i)}
 
+/* Built-in QR Matrix Encoder (Version 4-L / Alphanumeric-Byte Hybrid) */
+function gfMul(a,b){
+  var r=0;
+  while(b>0){
+    if(b&1)r^=a;
+    a<<=1;
+    if(a&256)a^=285;
+    b>>=1;
+  }
+  return r;
+}
+function gfExp(n){
+  var x=1;
+  for(var i=0;i<n;i++){x<<=1;if(x&256)x^=285;}
+  return x;
+}
+function rsGeneratorPoly(ecLen){
+  var poly=[1];
+  for(var i=0;i<ecLen;i++){
+    var factor=gfExp(i);
+    var next=new Array(poly.length+1).fill(0);
+    for(var j=0;j<poly.length;j++){
+      next[j]^=poly[j];
+      next[j+1]^=gfMul(poly[j],factor);
+    }
+    poly=next;
+  }
+  return poly.slice(1);
+}
+function rsRemainder(data,ecLen){
+  var gen=rsGeneratorPoly(ecLen);
+  var rem=new Array(ecLen).fill(0);
+  for(var i=0;i<data.length;i++){
+    var lead=data[i]^rem[0];
+    rem.shift();
+    rem.push(0);
+    if(lead!==0){
+      for(var j=0;j<ecLen;j++){
+        rem[j]^=gfMul(gen[j],lead);
+      }
+    }
+  }
+  return rem;
+}
+function buildQrMatrix(text){
+  var bytes=[];
+  for(var i=0;i<text.length;i++){
+    var code=text.charCodeAt(i);
+    if(code<128)bytes.push(code);
+    else if(code<2048){bytes.push(192|(code>>6),128|(code&63));}
+    else{bytes.push(224|(code>>12),128|((code>>6)&63),128|(code&63));}
+  }
+  if(bytes.length>80)bytes=bytes.slice(0,80);
+
+  var totalDataCodewords=80;
+  var ecCodewords=20;
+  var bits=[];
+  function pushBits(val,len){
+    for(var b=len-1;b>=0;b--)bits.push((val>>b)&1);
+  }
+  pushBits(4,4);
+  pushBits(bytes.length,8);
+  for(var k=0;k<bytes.length;k++)pushBits(bytes[k],8);
+  var maxBits=totalDataCodewords*8;
+  var remBits=maxBits-bits.length;
+  pushBits(0,Math.min(4,remBits));
+  while(bits.length%8!==0)bits.push(0);
+  var padBytes=[236,17],pIdx=0;
+  while(bits.length<maxBits){
+    pushBits(padBytes[pIdx%2],8);
+    pIdx++;
+  }
+  var dataCw=[];
+  for(var c=0;c<totalDataCodewords;c++){
+    var val=0;
+    for(var d=0;d<8;d++)val=(val<<1)|bits[c*8+d];
+    dataCw.push(val);
+  }
+  var ecCw=rsRemainder(dataCw,ecCodewords);
+  var allCw=dataCw.concat(ecCw);
+  var stream=[];
+  for(var w=0;w<allCw.length;w++){
+    for(var bit=7;bit>=0;bit--)stream.push((allCw[w]>>bit)&1);
+  }
+
+  var size=33;
+  var grid=Array.from({length:size},function(){return new Array(size).fill(null);});
+  var fixed=Array.from({length:size},function(){return new Array(size).fill(false);});
+
+  function setFinder(r0,c0){
+    for(var r=-1;r<=7;r++){
+      for(var c=-1;c<=7;c++){
+        var rr=r0+r,cc=c0+c;
+        if(rr<0||rr>=size||cc<0||cc>=size)continue;
+        var inOuter=(r===0||r===6||c===0||c===6)&&(r>=0&&r<=6&&c>=0&&c<=6);
+        var inInner=(r>=2&&r<=4&&c>=2&&c<=4);
+        grid[rr][cc]=(inOuter||inInner)?1:0;
+        fixed[rr][cc]=true;
+      }
+    }
+  }
+  setFinder(0,0);
+  setFinder(0,size-7);
+  setFinder(size-7,0);
+
+  for(var t=8;t<size-8;t++){
+    var v=(t%2===0)?1:0;
+    grid[6][t]=v;fixed[6][t]=true;
+    grid[t][6]=v;fixed[t][6]=true;
+  }
+
+  for(var ar=-2;ar<=2;ar++){
+    for(var ac=-2;ac<=2;ac++){
+      var rPos=24+ar,cPos=24+ac;
+      var dark=(Math.abs(ar)===2||Math.abs(ac)===2||(ar===0&&ac===0))?1:0;
+      grid[rPos][cPos]=dark;
+      fixed[rPos][cPos]=true;
+    }
+  }
+
+  grid[size-8][8]=1;fixed[size-8][8]=true;
+
+  /* Format info for ECC L (01) and Mask 0 (000) -> 111011111000100 */
+  var fmt=[1,1,1,0,1,1,1,1,1,0,0,0,1,0,0];
+  var fIdx1=[[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[7,8],[8,8],[8,7],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0]];
+  for(var f=0;f<15;f++){
+    grid[fIdx1[f][0]][fIdx1[f][1]]=fmt[f];
+    fixed[fIdx1[f][0]][fIdx1[f][1]]=true;
+  }
+  var fIdx2=[[size-1,8],[size-2,8],[size-3,8],[size-4,8],[size-5,8],[size-6,8],[size-7,8],[8,size-8],[8,size-7],[8,size-6],[8,size-5],[8,size-4],[8,size-3],[8,size-2],[8,size-1]];
+  for(var g=0;g<15;g++){
+    grid[fIdx2[g][0]][fIdx2[g][1]]=fmt[g];
+    fixed[fIdx2[g][0]][fIdx2[g][1]]=true;
+  }
+
+  var sIdx=0,up=true;
+  for(var col=size-1;col>=1;col-=2){
+    if(col===6)col=5;
+    var rows=[];
+    if(up){for(var rA=size-1;rA>=0;rA--)rows.push(rA);}
+    else{for(var rB=0;rB<size;rB++)rows.push(rB);}
+    for(var ri=0;ri<rows.length;ri++){
+      var rCur=rows[ri];
+      for(var cOff=0;cOff<2;cOff++){
+        var cCur=col-cOff;
+        if(fixed[rCur][cCur])continue;
+        var bitVal=sIdx<stream.length?stream[sIdx++]:0;
+        if((rCur+cCur)%2===0)bitVal^=1;
+        grid[rCur][cCur]=bitVal;
+      }
+    }
+    up=!up;
+  }
+  return grid;
+}
+
+function getLiveWebsiteUrl(){
+  if(LIVE_WEBSITE_LINK&&LIVE_WEBSITE_LINK.trim()){
+    return LIVE_WEBSITE_LINK.trim();
+  }
+  if(window.location&&window.location.protocol&&window.location.protocol.indexOf("http")===0){
+    return window.location.href.split("#")[0].split("?")[0];
+  }
+  return "https://dtcgouvpassdtc.github.io/dtcgouvpass.delhi.gov.com/";
+}
+
+function renderQrCode(){
+  var box=$("qrcode");
+  if(!box)return;
+  var url=getLiveWebsiteUrl();
+  var linkEl=$("qrLink");
+  var openTxtEl=$("qrOpenText");
+  if(linkEl)linkEl.href=url;
+  if(openTxtEl)openTxtEl.href=url;
+  box.innerHTML="";
+
+  var grid=buildQrMatrix(url);
+  var modCount=grid.length;
+  var quiet=3;
+  var totalCells=modCount+quiet*2;
+  var canvas=document.createElement("canvas");
+  var pxSize=224;
+  canvas.width=pxSize;
+  canvas.height=pxSize;
+  var ctx=canvas.getContext("2d");
+  if(ctx){
+    ctx.fillStyle="#ffffff";
+    ctx.fillRect(0,0,pxSize,pxSize);
+    var cell=pxSize/totalCells;
+    ctx.fillStyle="#000000";
+    for(var r=0;r<modCount;r++){
+      for(var c=0;c<modCount;c++){
+        if(grid[r][c]===1){
+          var x=Math.floor((c+quiet)*cell);
+          var y=Math.floor((r+quiet)*cell);
+          var w=Math.ceil((c+quiet+1)*cell)-x;
+          var h=Math.ceil((r+quiet+1)*cell)-y;
+          ctx.fillRect(x,y,w,h);
+        }
+      }
+    }
+    box.appendChild(canvas);
+  }
+}
+
+function checkMode(){
+  var isDesk=window.innerWidth>=720||navigator.userAgent.indexOf("Mobile")===-1;
+  document.body.classList.toggle("desk-mode",isDesk);
+  if($("ftYr"))$("ftYr").innerText=isDesk?"2026":"2024";
+  if($("passSec")&&$("passSec").style.display==="block"){
+    $("navTitle").innerText=isDesk?"E- bus pass":"E-Bus Pass";
+    renderQrCode();
+  }
+}
+window.addEventListener("resize",checkMode);
+
+function closeOverlays(){
+  $("sideMenu").classList.remove("open");
+  $("dotMenu").classList.remove("open");
+  $("menuBackdrop").classList.remove("open");
+}
+
+function toggleMenu(){
+  var willOpen=!$("sideMenu").classList.contains("open");
+  closeOverlays();
+  if(willOpen){
+    $("sideMenu").classList.add("open");
+    $("menuBackdrop").classList.add("open");
+  }
+}
+
+function toggleDotMenu(){
+  var willOpen=!$("dotMenu").classList.contains("open");
+  closeOverlays();
+  if(willOpen){
+    $("dotMenu").classList.add("open");
+    $("menuBackdrop").classList.add("open");
+  }
+}
+
+function fillSel(){
+  var s=$("setupSel"),l=$("loginSel");
+  s.innerHTML="";l.innerHTML="";
+  passes.forEach(function(p,i){
+    s.add(new Option((p.name||DEFAULT_PASS.name)+" ("+(p.passNo||DEFAULT_PASS.passNo)+")",i,i===idx,i===idx));
+    l.add(new Option((p.name||DEFAULT_PASS.name)+" ("+(p.passNo||DEFAULT_PASS.passNo)+")",i,i===idx,i===idx));
+  });
+  $("loginProfBox").style.display=passes.length>1?"block":"none";
+}
+
+function syncFilterPreset(val){
+  var sel=$("inFilterPreset");
+  if(!sel)return;
+  var matched=false;
+  for(var i=0;i<sel.options.length;i++){
+    if(sel.options[i].value===val){
+      sel.value=val;
+      matched=true;
+      break;
+    }
+  }
+  if(!matched)sel.value="custom";
+}
+
+function onFilterPresetChg(val){
+  if(val!=="custom"){
+    $("inFilter").value=val;
+  }
+}
+
 function updateSignStatusLabel(signSrc){
   if(!$("signStatus"))return;
   if(signSrc&&signSrc!==DEFAULT_PASS.sign){
@@ -290,118 +559,6 @@ function addOneMonthToDateStr(str){
 function shiftValidityMonth(){
   $("inFrom").value=addOneMonthToDateStr($("inFrom").value);
   $("inTo").value=addOneMonthToDateStr($("inTo").value);
-}
-
-function getLiveWebsiteUrl(){
-  if(LIVE_WEBSITE_LINK&&LIVE_WEBSITE_LINK.trim()){
-    return LIVE_WEBSITE_LINK.trim();
-  }
-  if(window.location&&window.location.protocol&&window.location.protocol.indexOf("http")===0){
-    return window.location.href.split("#")[0].split("?")[0];
-  }
-  return "https://dtcgouvpassdtc.github.io/dtcgouvpass.delhi.gov.com/";
-}
-
-function hasValidQrRendered(box){
-  if(!box)return false;
-  var img=box.querySelector("img");
-  if(img&&img.complete&&img.naturalWidth>0)return true;
-  var canvas=box.querySelector("canvas");
-  if(canvas&&canvas.width>0&&canvas.height>0)return true;
-  return false;
-}
-
-function renderQrCode(){
-  var box=$("qrcode");
-  if(!box)return;
-  var url=getLiveWebsiteUrl();
-  var linkEl=$("qrLink");
-  var openTxtEl=$("qrOpenText");
-  if(linkEl)linkEl.href=url;
-  if(openTxtEl)openTxtEl.href=url;
-  box.innerHTML="";
-
-  if(typeof QRCode==="function"){
-    try{
-      new QRCode(box,{text:url,width:90,height:90,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.L});
-    }catch(e){}
-  }
-
-  setTimeout(function(){
-    if(hasValidQrRendered(box))return;
-    box.innerHTML="";
-    var img=document.createElement("img");
-    img.alt="QR Code";
-    img.width=90;
-    img.height=90;
-    img.src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=3&ecc=L&data="+encodeURIComponent(url);
-    box.appendChild(img);
-  },250);
-}
-
-function checkMode(){
-  var isDesk=window.innerWidth>=720||navigator.userAgent.indexOf("Mobile")===-1;
-  document.body.classList.toggle("desk-mode",isDesk);
-  if($("ftYr"))$("ftYr").innerText=isDesk?"2026":"2024";
-  if($("passSec")&&$("passSec").style.display==="block"){
-    $("navTitle").innerText=isDesk?"E- bus pass":"E-Bus Pass";
-    renderQrCode();
-  }
-}
-window.addEventListener("resize",checkMode);
-
-function closeOverlays(){
-  $("sideMenu").classList.remove("open");
-  $("dotMenu").classList.remove("open");
-  $("menuBackdrop").classList.remove("open");
-}
-
-function toggleMenu(){
-  var willOpen=!$("sideMenu").classList.contains("open");
-  closeOverlays();
-  if(willOpen){
-    $("sideMenu").classList.add("open");
-    $("menuBackdrop").classList.add("open");
-  }
-}
-
-function toggleDotMenu(){
-  var willOpen=!$("dotMenu").classList.contains("open");
-  closeOverlays();
-  if(willOpen){
-    $("dotMenu").classList.add("open");
-    $("menuBackdrop").classList.add("open");
-  }
-}
-
-function fillSel(){
-  var s=$("setupSel"),l=$("loginSel");
-  s.innerHTML="";l.innerHTML="";
-  passes.forEach(function(p,i){
-    s.add(new Option((p.name||DEFAULT_PASS.name)+" ("+(p.passNo||DEFAULT_PASS.passNo)+")",i,i===idx,i===idx));
-    l.add(new Option((p.name||DEFAULT_PASS.name)+" ("+(p.passNo||DEFAULT_PASS.passNo)+")",i,i===idx,i===idx));
-  });
-  $("loginProfBox").style.display=passes.length>1?"block":"none";
-}
-
-function syncFilterPreset(val){
-  var sel=$("inFilterPreset");
-  if(!sel)return;
-  var matched=false;
-  for(var i=0;i<sel.options.length;i++){
-    if(sel.options[i].value===val){
-      sel.value=val;
-      matched=true;
-      break;
-    }
-  }
-  if(!matched)sel.value="custom";
-}
-
-function onFilterPresetChg(val){
-  if(val!=="custom"){
-    $("inFilter").value=val;
-  }
 }
 
 function loadSetup(v){
