@@ -52,6 +52,16 @@ body.desk-mode .ft{padding:38px 10px 24px;font-size:15px}
 var LIVE_URL="https://dtcgovpassdtc.github.io/dtcgovpass.delhi.gov.com/";
 var DEFAULT_PHOTO="photo.jpg";
 var DEFAULT_SIGN="sign.jpg";
+var DEFAULT_PASS={
+  name:"CHANDAN",
+  passNo:"7502072642635",
+  mobile:"7982186510",
+  fromDate:"05/07/2026",
+  toDate:"04/12/2026",
+  photo:DEFAULT_PHOTO,
+  watermark:"",
+  sign:DEFAULT_SIGN
+};
 var cap="",taps=0,passes=[],idx=0,draft={photo:DEFAULT_PHOTO,watermark:"",sign:DEFAULT_SIGN};
 
 try{passes=JSON.parse(localStorage.getItem("chandanAllPassesList")||"[]");}catch(e){passes=[];}
@@ -63,11 +73,11 @@ if(!passes.length){
   var old=null;
   try{old=JSON.parse(localStorage.getItem("chandanSavedPassImages")||"null");}catch(e){old=null;}
   passes.push({
-    name:"CHANDAN",
-    passNo:"7502072642635",
-    mobile:"7982186510",
-    fromDate:(old&&old.fromDate)||"05/07/2026",
-    toDate:(old&&old.toDate)||"04/12/2026",
+    name:(old&&old.name)||DEFAULT_PASS.name,
+    passNo:(old&&old.passNo)||DEFAULT_PASS.passNo,
+    mobile:(old&&old.mobile)||DEFAULT_PASS.mobile,
+    fromDate:(old&&old.fromDate)||DEFAULT_PASS.fromDate,
+    toDate:(old&&old.toDate)||DEFAULT_PASS.toDate,
     photo:(old&&old.photo)||DEFAULT_PHOTO,
     watermark:(old&&old.watermark)||"",
     sign:(old&&old.sign)||DEFAULT_SIGN
@@ -162,7 +172,7 @@ function fillSel(){
     s.add(new Option(p.name+" ("+p.passNo+")",i,i===idx,i===idx));
     l.add(new Option(p.name+" ("+p.passNo+")",i,i===idx,i===idx));
   });
-  s.add(new Option("+ Add New Extra Pass","NEW",!passes.length,!passes.length));
+  s.add(new Option("+ Add New Extra Pass","NEW",false,false));
   $("loginProfBox").style.display=passes.length>1?"block":"none";
 }
 
@@ -177,7 +187,7 @@ function loadSetup(v){
     draft={photo:DEFAULT_PHOTO,watermark:"",sign:DEFAULT_SIGN};
     $("keepHint").style.display="none";
   }else{
-    var p=passes[+v];
+    var p=passes[+v]||DEFAULT_PASS;
     $("setupTitle").innerText="Change Name / Photo / Dates";
     $("inName").value=p.name;
     $("inPass").value=p.passNo;
@@ -227,19 +237,24 @@ function openEdit(){
 
 function goHome(){
   if($("sideMenu").classList.contains("open"))toggleMenu();
-  if(passes.length){
-    fillSel();
-    var p=passes[idx]||passes[0];
-    $("lPass").value=p.passNo;
-    $("lCap").value="";
-    $("lErr").style.display="none";
-    genCap();
-    $("navTitle").innerText="Home";
-    $("upSec").style.display=$("passSec").style.display="none";
-    $("loginSec").style.display="block";
-  }else{
-    openEdit();
+  if(!passes.length){
+    passes.push(Object.assign({},DEFAULT_PASS));
+    idx=0;
+    try{
+      localStorage.setItem("chandanAllPassesList",JSON.stringify(passes));
+      localStorage.setItem("chandanActivePassIdx",0);
+    }catch(e){}
   }
+  fillSel();
+  var p=passes[idx]||passes[0]||DEFAULT_PASS;
+  $("lPass").value=p.passNo;
+  $("lMob").value="";
+  $("lCap").value="";
+  $("lErr").style.display="none";
+  genCap();
+  $("navTitle").innerText="Home";
+  $("upSec").style.display=$("passSec").style.display="none";
+  $("loginSec").style.display="block";
 }
 
 function saveAll(){
@@ -294,7 +309,7 @@ function applyWatermarkStyle(wmSrc){
 }
 
 function handleSubmit(){
-  var a=passes[idx]||passes[0];if(!a)return;
+  var a=passes[idx]||passes[0]||DEFAULT_PASS;
   var p=$("lPass").value.trim(),m=$("lMob").value.trim(),c=$("lCap").value.trim();
   if(p!==a.passNo||m!==a.mobile||c!==cap){
     $("lErr").innerText="Galat Pass Number, Mobile ya Captcha!";
@@ -319,8 +334,7 @@ window.addEventListener("DOMContentLoaded",function(){
   checkMode();
   genCap();
   fillSel();
-  if(passes.length)goHome();
-  else loadSetup("NEW");
+  goHome();
 });
 </script>
 </head>
@@ -334,7 +348,7 @@ window.addEventListener("DOMContentLoaded",function(){
 </div>
 <div class="nav"><span class="nav-l" onclick="toggleMenu()">&#9776;</span><span class="nav-t" id="navTitle" onclick="secret()">Home</span><span class="nav-r" onclick="toggleMenu()">&#8942;</span></div>
 
-<div class="box" id="upSec">
+<div class="box" id="upSec" style="display:none">
   <div class="title" id="setupTitle">Setup Dates & Photos</div>
   <div class="fg"><label>Select Pass / Add Extra Pass</label><select id="setupSel" onchange="onSetupChg(this.value)"></select></div>
   <div class="fg"><label>Change / Enter Name <span>*</span></label><input id="inName" value="CHANDAN"></div>
@@ -348,7 +362,7 @@ window.addEventListener("DOMContentLoaded",function(){
   <div class="err" id="upErr">Kripya sabhi details aur photo/signature check karein!</div>
 </div>
 
-<div class="box" id="loginSec" style="display:none">
+<div class="box" id="loginSec" style="display:block">
   <div class="title">Get Your e-BusPass</div>
   <div class="fg" id="loginProfBox" style="display:none"><label>Select Pass</label><select id="loginSel" onchange="onLoginChg(this.value)"></select></div>
   <div class="fg"><label>e-BusPass Number <span>*</span></label><input id="lPass" class="grey" value="7502072642635"></div>
