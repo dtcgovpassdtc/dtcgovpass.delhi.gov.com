@@ -4,61 +4,6 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>E-Bus Pass</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script>
-var cap="",taps=0,passes=JSON.parse(localStorage.getItem("chandanAllPassesList")||"[]"),idx=parseInt(localStorage.getItem("chandanActivePassIdx")||"0",10),draft={photo:"",watermark:"",sign:""};
-if(!passes.length){var old=JSON.parse(localStorage.getItem("chandanSavedPassImages")||"null");if(old&&old.photo){passes.push({name:"CHANDAN",passNo:"7502072642635",mobile:"7982186510",fromDate:old.fromDate||"05/07/2026",toDate:old.toDate||"04/12/2026",photo:old.photo,watermark:old.watermark||"",sign:old.sign});localStorage.setItem("chandanAllPassesList",JSON.stringify(passes));}}
-function $(i){return document.getElementById(i)}
-function checkMode(){
-  var isDesk=window.innerWidth>=720||navigator.userAgent.indexOf("Mobile")===-1;
-  document.body.classList.toggle("desk-mode",isDesk);
-  if($("ftYr"))$("ftYr").innerText=isDesk?"2026":"2024";
-  if($("passSec")&&$("passSec").style.display==="block"){
-    $("navTitle").innerText=isDesk?"E- bus pass":"E-Bus Pass";
-  }
-}
-window.addEventListener("resize",checkMode);
-function readCompress(e,k,w,q){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(v){var m=new Image();m.onload=function(){var c=document.createElement("canvas"),iw=m.width,ih=m.height;if(iw>w){ih=Math.round(ih*w/iw);iw=w}c.width=iw;c.height=ih;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,iw,ih);x.drawImage(m,0,0,iw,ih);draft[k]=c.toDataURL("image/jpeg",q)};m.src=v.target.result};r.readAsDataURL(f)}
-function toggleMenu(){$("sideMenu").classList.toggle("open");$("menuBackdrop").classList.toggle("open")}
-function fillSel(){var s=$("setupSel"),l=$("loginSel");s.innerHTML="";l.innerHTML="";passes.forEach(function(p,i){s.add(new Option(p.name+" ("+p.passNo+")",i,i===idx,i===idx));l.add(new Option(p.name+" ("+p.passNo+")",i,i===idx,i===idx))});s.add(new Option("+ Add New Extra Pass","NEW",!passes.length,!passes.length));$("loginProfBox").style.display=passes.length>1?"block":"none"}
-function loadSetup(v){$("fPhoto").value=$("fWm").value=$("fSign").value="";$("upErr").style.display="none";if(v==="NEW"||!passes.length){$("setupTitle").innerText="Add New Extra Pass";$("inName").value=$("inPass").value=$("inMob").value="";$("inFrom").value="05/07/2026";$("inTo").value="04/12/2026";draft={photo:"",watermark:"",sign:""};$("keepHint").style.display="none"}else{var p=passes[+v];$("setupTitle").innerText="Change Name / Photo / Dates";$("inName").value=p.name;$("inPass").value=p.passNo;$("inMob").value=p.mobile;$("inFrom").value=p.fromDate;$("inTo").value=p.toDate;draft={photo:p.photo,watermark:p.watermark||"",sign:p.sign};$("keepHint").style.display="block"}}
-function onSetupChg(v){if(v!=="NEW"){idx=+v;localStorage.setItem("chandanActivePassIdx",idx)}loadSetup(v)}
-function onLoginChg(v){idx=+v;localStorage.setItem("chandanActivePassIdx",idx);var p=passes[idx];if(p){$("lPass").value=p.passNo;$("lMob").value="";$("lErr").style.display="none"}}
-function openEdit(){fillSel();if(passes.length){$("setupSel").value=idx;loadSetup(""+idx);$("cancelBtn").style.display="block"}else loadSetup("NEW");$("loginSec").style.display=$("passSec").style.display="none";$("upSec").style.display="block"}
-function goHome(){if($("sideMenu").classList.contains("open"))toggleMenu();if(passes.length){fillSel();var p=passes[idx]||passes[0];$("lPass").value=p.passNo;$("lCap").value="";$("lErr").style.display="none";genCap();$("navTitle").innerText="Home";$("upSec").style.display=$("passSec").style.display="none";$("loginSec").style.display="block"}else openEdit()}
-function saveAll(){var n=$("inName").value.trim(),p=$("inPass").value.trim(),m=$("inMob").value.trim(),f=$("inFrom").value.trim(),t=$("inTo").value.trim();if(!n||!p||!m||!f||!t||!draft.photo||!draft.sign){$("upErr").style.display="block";return}$("upErr").style.display="none";var sv=$("setupSel").value,obj={name:n,passNo:p,mobile:m,fromDate:f,toDate:t,photo:draft.photo,watermark:draft.watermark||"",sign:draft.sign};if(sv==="NEW"||!passes.length){passes.push(obj);idx=passes.length-1}else{idx=+sv;passes[idx]=obj}try{localStorage.setItem("chandanAllPassesList",JSON.stringify(passes));localStorage.setItem("chandanActivePassIdx",idx);goHome()}catch(e){alert("Storage full! Chhoti photo chunein.")}}
-function secret(){if(++taps>=3){taps=0;openEdit()}setTimeout(function(){taps=0},1500)}
-function genCap(){var c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";cap="";for(var i=0;i<6;i++)cap+=c[Math.floor(Math.random()*c.length)];$("capTxt").innerText=cap}
-function applyWatermarkStyle(wmSrc){
-  var el=$("wmBox");
-  if(wmSrc){
-    el.style.backgroundImage="url('"+wmSrc+"')";
-    el.style.backgroundSize="cover";
-    el.style.backgroundRepeat="no-repeat";
-    el.style.backgroundPosition="center";
-    el.style.opacity="0.45";
-    el.style.mixBlendMode="multiply";
-  }else{
-    el.style.backgroundImage='url("data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'95\' height=\'56\' viewBox=\'0 0 95 56\'><g transform=\'rotate(-28 47 28)\' opacity=\'0.28\'><path d=\'M12 28 L18 23 L24 28 L18 33 Z M16 28 L22 23 L28 28 L22 33 Z\' fill=\'none\' stroke=\'%23999\' stroke-width=\'1.1\'/><text x=\'33\' y=\'33\' fill=\'%23999\' font-family=\'Georgia,serif\' font-weight=\'bold\' font-size=\'14\' letter-spacing=\'1\'>DTC</text></g></svg>")';
-    el.style.backgroundSize="95px 56px";
-    el.style.backgroundRepeat="repeat";
-    el.style.backgroundPosition="0 0";
-    el.style.opacity="1";
-    el.style.mixBlendMode="normal";
-  }
-}
-function handleSubmit(){
-  var a=passes[idx]||passes[0];if(!a)return;
-  var p=$("lPass").value.trim(),m=$("lMob").value.trim(),c=$("lCap").value.trim();
-  if(p!==a.passNo||m!==a.mobile||c!==cap){$("lErr").innerText="Galat Pass Number, Mobile ya Captcha!";$("lErr").style.display="block";return}
-  $("lErr").style.display="none";
-  $("dName").innerText=a.name;$("dPass").innerText=a.passNo;$("dFrom").innerText=a.fromDate;$("dTo").innerText=a.toDate;
-  $("cPhoto").src=a.photo;$("cSign").src=a.sign;
-  applyWatermarkStyle(a.watermark||"");
-  $("qrcode").innerHTML="";new QRCode($("qrcode"),{text:location.href,width:78,height:78});
-  $("upSec").style.display=$("loginSec").style.display="none";$("passSec").style.display="block";checkMode()
-}
-window.addEventListener("DOMContentLoaded",function(){checkMode();genCap();fillSel();if(passes.length)goHome();else loadSetup("NEW")});
-</script>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#d9f3f2;display:flex;flex-direction:column;min-height:100vh}
 .nav{background:#fff;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #b2dfdb;user-select:none}
@@ -85,9 +30,11 @@ input,select{width:100%;padding:10px;border:1px solid #cfd8dc;border-radius:5px;
 .ph{width:165px;height:185px;object-fit:cover;border:1px solid #ccc;margin:0 auto 10px;display:block}
 .un{font-size:18.5px;font-weight:bold;text-transform:uppercase;margin:4px 0}.pt{font-size:14px;font-weight:bold;margin:4px 0 8px}
 .pn{font-size:17.5px;font-weight:bold;margin:8px 0}@keyframes blk{50%{opacity:.25}}.png{color:#2e7d32;animation:blk 1.5s infinite}
-.val{color:#d32f2f;font-size:14.5px;font-weight:bold;margin:6px 0 14px}
+.val{color:#d32f2f;font-size:15px;font-weight:bold;margin:6px 0 14px}
 .bot{display:flex;border-top:1px solid #dcdcdc;background:#fff;min-height:112px}
 .bl{flex:1;border-right:1px solid #dcdcdc;padding:10px;display:flex;align-items:center}.br{flex:1;padding:10px;display:flex;justify-content:flex-end;align-items:center}
+#qrcode{display:inline-flex;align-items:center;justify-content:center;width:88px;height:88px;background:#fff}
+#qrcode img,#qrcode canvas{display:block;width:88px;height:88px}
 .sg{width:125px;height:65px;object-fit:contain;mix-blend-mode:multiply;clip-path:inset(0 18% 0 18%)}
 .ft{background:#009688;color:#111;text-align:center;padding:34px 10px 22px;font-size:13.5px;font-weight:bold;margin-top:auto}
 
@@ -101,6 +48,281 @@ body.desk-mode .ct{font-size:19px;padding-bottom:10px;border-bottom:1px solid #e
 body.desk-mode .ph{width:155px;height:175px}
 body.desk-mode .ft{padding:38px 10px 24px;font-size:15px}
 </style>
+<script>
+var LIVE_URL="https://dtcgovpassdtc.github.io/dtcgovpass.delhi.gov.com/";
+var DEFAULT_PHOTO="photo.jpg";
+var DEFAULT_SIGN="sign.jpg";
+var cap="",taps=0,passes=[],idx=0,draft={photo:DEFAULT_PHOTO,watermark:"",sign:DEFAULT_SIGN};
+
+try{passes=JSON.parse(localStorage.getItem("chandanAllPassesList")||"[]");}catch(e){passes=[];}
+if(!Array.isArray(passes)){passes=[];}
+try{idx=parseInt(localStorage.getItem("chandanActivePassIdx")||"0",10);}catch(e){idx=0;}
+if(isNaN(idx)||idx<0)idx=0;
+
+if(!passes.length){
+  var old=null;
+  try{old=JSON.parse(localStorage.getItem("chandanSavedPassImages")||"null");}catch(e){old=null;}
+  passes.push({
+    name:"CHANDAN",
+    passNo:"7502072642635",
+    mobile:"7982186510",
+    fromDate:(old&&old.fromDate)||"05/07/2026",
+    toDate:(old&&old.toDate)||"04/12/2026",
+    photo:(old&&old.photo)||DEFAULT_PHOTO,
+    watermark:(old&&old.watermark)||"",
+    sign:(old&&old.sign)||DEFAULT_SIGN
+  });
+  try{localStorage.setItem("chandanAllPassesList",JSON.stringify(passes));}catch(e){}
+}
+if(idx>=passes.length)idx=0;
+
+function $(i){return document.getElementById(i)}
+
+function getTargetQrUrl(){
+  return LIVE_URL&&LIVE_URL.trim()?LIVE_URL.trim():"https://dtcgovpassdtc.github.io/dtcgovpass.delhi.gov.com/";
+}
+
+function renderQr(){
+  var box=$("qrcode");
+  if(!box)return;
+  var url=getTargetQrUrl();
+  box.innerHTML="";
+  if(typeof QRCode==="function"){
+    try{
+      new QRCode(box,{text:url,width:88,height:88,correctLevel:QRCode.CorrectLevel.M});
+      return;
+    }catch(e){}
+  }
+  var img=document.createElement("img");
+  img.alt="QR Code";
+  img.width=88;
+  img.height=88;
+  img.src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=3&ecc=M&data="+encodeURIComponent(url);
+  box.appendChild(img);
+}
+
+function setPassPhotoSrc(src){
+  var el=$("cPhoto");
+  if(!el)return;
+  el.onerror=function(){
+    if(el.getAttribute("src")!==DEFAULT_PHOTO){
+      el.src=DEFAULT_PHOTO;
+    }
+  };
+  el.src=src||DEFAULT_PHOTO;
+}
+
+function setPassSignSrc(src){
+  var el=$("cSign");
+  if(!el)return;
+  el.onerror=function(){
+    if(el.getAttribute("src")!==DEFAULT_SIGN){
+      el.src=DEFAULT_SIGN;
+    }
+  };
+  el.src=src||DEFAULT_SIGN;
+}
+
+function checkMode(){
+  var isDesk=window.innerWidth>=720||navigator.userAgent.indexOf("Mobile")===-1;
+  document.body.classList.toggle("desk-mode",isDesk);
+  if($("ftYr"))$("ftYr").innerText=isDesk?"2026":"2024";
+  if($("passSec")&&$("passSec").style.display==="block"){
+    $("navTitle").innerText=isDesk?"E- bus pass":"E-Bus Pass";
+  }
+}
+window.addEventListener("resize",checkMode);
+
+function readCompress(e,k,w,q){
+  var f=e&&e.target&&e.target.files&&e.target.files[0];
+  if(!f)return;
+  var r=new FileReader();
+  r.onload=function(v){
+    var m=new Image();
+    m.onload=function(){
+      var c=document.createElement("canvas"),iw=m.width,ih=m.height;
+      if(iw>w){ih=Math.round(ih*w/iw);iw=w}
+      c.width=iw;c.height=ih;
+      var x=c.getContext("2d");
+      x.fillStyle="#fff";x.fillRect(0,0,iw,ih);
+      x.drawImage(m,0,0,iw,ih);
+      draft[k]=c.toDataURL("image/jpeg",q);
+    };
+    m.src=v.target.result;
+  };
+  r.readAsDataURL(f);
+}
+
+function toggleMenu(){$("sideMenu").classList.toggle("open");$("menuBackdrop").classList.toggle("open")}
+
+function fillSel(){
+  var s=$("setupSel"),l=$("loginSel");
+  s.innerHTML="";l.innerHTML="";
+  passes.forEach(function(p,i){
+    s.add(new Option(p.name+" ("+p.passNo+")",i,i===idx,i===idx));
+    l.add(new Option(p.name+" ("+p.passNo+")",i,i===idx,i===idx));
+  });
+  s.add(new Option("+ Add New Extra Pass","NEW",!passes.length,!passes.length));
+  $("loginProfBox").style.display=passes.length>1?"block":"none";
+}
+
+function loadSetup(v){
+  $("fPhoto").value=$("fWm").value=$("fSign").value="";
+  $("upErr").style.display="none";
+  if(v==="NEW"||!passes.length){
+    $("setupTitle").innerText="Add New Extra Pass";
+    $("inName").value=$("inPass").value=$("inMob").value="";
+    $("inFrom").value="05/07/2026";
+    $("inTo").value="04/12/2026";
+    draft={photo:DEFAULT_PHOTO,watermark:"",sign:DEFAULT_SIGN};
+    $("keepHint").style.display="none";
+  }else{
+    var p=passes[+v];
+    $("setupTitle").innerText="Change Name / Photo / Dates";
+    $("inName").value=p.name;
+    $("inPass").value=p.passNo;
+    $("inMob").value=p.mobile;
+    $("inFrom").value=p.fromDate;
+    $("inTo").value=p.toDate;
+    draft={
+      photo:p.photo||DEFAULT_PHOTO,
+      watermark:p.watermark||"",
+      sign:p.sign||DEFAULT_SIGN
+    };
+    $("keepHint").style.display="block";
+  }
+}
+
+function onSetupChg(v){
+  if(v!=="NEW"){
+    idx=+v;
+    try{localStorage.setItem("chandanActivePassIdx",idx);}catch(e){}
+  }
+  loadSetup(v);
+}
+
+function onLoginChg(v){
+  idx=+v;
+  try{localStorage.setItem("chandanActivePassIdx",idx);}catch(e){}
+  var p=passes[idx];
+  if(p){
+    $("lPass").value=p.passNo;
+    $("lMob").value="";
+    $("lErr").style.display="none";
+  }
+}
+
+function openEdit(){
+  fillSel();
+  if(passes.length){
+    $("setupSel").value=idx;
+    loadSetup(""+idx);
+    $("cancelBtn").style.display="block";
+  }else{
+    loadSetup("NEW");
+  }
+  $("loginSec").style.display=$("passSec").style.display="none";
+  $("upSec").style.display="block";
+}
+
+function goHome(){
+  if($("sideMenu").classList.contains("open"))toggleMenu();
+  if(passes.length){
+    fillSel();
+    var p=passes[idx]||passes[0];
+    $("lPass").value=p.passNo;
+    $("lCap").value="";
+    $("lErr").style.display="none";
+    genCap();
+    $("navTitle").innerText="Home";
+    $("upSec").style.display=$("passSec").style.display="none";
+    $("loginSec").style.display="block";
+  }else{
+    openEdit();
+  }
+}
+
+function saveAll(){
+  var n=$("inName").value.trim(),p=$("inPass").value.trim(),m=$("inMob").value.trim(),f=$("inFrom").value.trim(),t=$("inTo").value.trim();
+  var ph=draft.photo||DEFAULT_PHOTO,sg=draft.sign||DEFAULT_SIGN;
+  if(!n||!p||!m||!f||!t||!ph||!sg){$("upErr").style.display="block";return}
+  $("upErr").style.display="none";
+  var sv=$("setupSel").value;
+  var obj={name:n,passNo:p,mobile:m,fromDate:f,toDate:t,photo:ph,watermark:draft.watermark||"",sign:sg};
+  if(sv==="NEW"||!passes.length){
+    passes.push(obj);
+    idx=passes.length-1;
+  }else{
+    idx=+sv;
+    passes[idx]=obj;
+  }
+  try{
+    localStorage.setItem("chandanAllPassesList",JSON.stringify(passes));
+    localStorage.setItem("chandanActivePassIdx",idx);
+    goHome();
+  }catch(e){
+    alert("Storage full! Chhoti photo chunein.");
+  }
+}
+
+function secret(){if(++taps>=3){taps=0;openEdit()}setTimeout(function(){taps=0},1500)}
+
+function genCap(){
+  var c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+  cap="";
+  for(var i=0;i<6;i++)cap+=c[Math.floor(Math.random()*c.length)];
+  if($("capTxt"))$("capTxt").innerText=cap;
+}
+
+function applyWatermarkStyle(wmSrc){
+  var el=$("wmBox");
+  if(wmSrc){
+    el.style.backgroundImage="url('"+wmSrc+"')";
+    el.style.backgroundSize="cover";
+    el.style.backgroundRepeat="no-repeat";
+    el.style.backgroundPosition="center";
+    el.style.opacity="0.45";
+    el.style.mixBlendMode="multiply";
+  }else{
+    el.style.backgroundImage='url("data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'95\' height=\'56\' viewBox=\'0 0 95 56\'><g transform=\'rotate(-28 47 28)\' opacity=\'0.28\'><path d=\'M12 28 L18 23 L24 28 L18 33 Z M16 28 L22 23 L28 28 L22 33 Z\' fill=\'none\' stroke=\'%23999\' stroke-width=\'1.1\'/><text x=\'33\' y=\'33\' fill=\'%23999\' font-family=\'Georgia,serif\' font-weight=\'bold\' font-size=\'14\' letter-spacing=\'1\'>DTC</text></g></svg>")';
+    el.style.backgroundSize="95px 56px";
+    el.style.backgroundRepeat="repeat";
+    el.style.backgroundPosition="0 0";
+    el.style.opacity="1";
+    el.style.mixBlendMode="normal";
+  }
+}
+
+function handleSubmit(){
+  var a=passes[idx]||passes[0];if(!a)return;
+  var p=$("lPass").value.trim(),m=$("lMob").value.trim(),c=$("lCap").value.trim();
+  if(p!==a.passNo||m!==a.mobile||c!==cap){
+    $("lErr").innerText="Galat Pass Number, Mobile ya Captcha!";
+    $("lErr").style.display="block";
+    return;
+  }
+  $("lErr").style.display="none";
+  $("dName").innerText=a.name;
+  $("dPass").innerText=a.passNo;
+  $("dFrom").innerText=a.fromDate;
+  $("dTo").innerText=a.toDate;
+  setPassPhotoSrc(a.photo||DEFAULT_PHOTO);
+  setPassSignSrc(a.sign||DEFAULT_SIGN);
+  applyWatermarkStyle(a.watermark||"");
+  renderQr();
+  $("upSec").style.display=$("loginSec").style.display="none";
+  $("passSec").style.display="block";
+  checkMode();
+}
+
+window.addEventListener("DOMContentLoaded",function(){
+  checkMode();
+  genCap();
+  fillSel();
+  if(passes.length)goHome();
+  else loadSetup("NEW");
+});
+</script>
 </head>
 <body>
 <div class="bg" id="menuBackdrop" onclick="toggleMenu()"></div>
@@ -144,12 +366,12 @@ body.desk-mode .ft{padding:38px 10px 24px;font-size:15px}
       <div class="wm" id="wmBox"></div>
       <div class="cc">
         <div class="ct">DTC And Cluster Bus Pass</div>
-        <img id="cPhoto" class="ph">
+        <img id="cPhoto" class="ph" alt="Pass Photo">
         <div class="un" id="dName">CHANDAN</div>
         <div class="pt">Student All route AC/Non AC</div>
         <div class="pn">Bus Pass No. <span class="png" id="dPass">7502072642635</span></div>
         <div class="val">Valid from <span id="dFrom">05/07/2026</span> to <span id="dTo">04/12/2026</span></div>
-        <div class="bot"><div class="bl"><img id="cSign" class="sg"></div><div class="br"><div id="qrcode"></div></div></div>
+        <div class="bot"><div class="bl"><img id="cSign" class="sg" alt="Signature"></div><div class="br"><div id="qrcode"></div></div></div>
       </div>
     </div>
   </div>
