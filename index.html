@@ -57,8 +57,8 @@ var DEFAULT_PASS={
   name:"CHANDAN",
   passNo:"7502072642635",
   mobile:"7982186510",
-  fromDate:"05/07/2026",
-  toDate:"04/12/2026",
+  fromDate:"",
+  toDate:"",
   photo:DEFAULT_PHOTO,
   watermark:DEFAULT_WATERMARK,
   sign:DEFAULT_SIGN
@@ -75,16 +75,47 @@ try{
   if(!isNaN(savedIdx)&&savedIdx>=0&&savedIdx<passes.length)idx=savedIdx;
 }catch(e){}
 
-function $(i){return document.getElementById(i)}
-
-function getTargetQrUrl(){
-  return LIVE_URL&&LIVE_URL.trim()?LIVE_URL.trim():"https://dtcgovpassdtc.github.io/dtcgovpass.delhi.gov.com/";
+function getUrlDateParams(){
+  try{
+    var params=new URLSearchParams(window.location.search||"");
+    return {
+      from:(params.get("from")||"").trim(),
+      to:(params.get("to")||"").trim()
+    };
+  }catch(e){
+    return {from:"",to:""};
+  }
 }
 
-function renderQr(){
+var urlDates=getUrlDateParams();
+if(urlDates.from||urlDates.to){
+  if(!passes[idx])passes[idx]=Object.assign({},DEFAULT_PASS);
+  if(urlDates.from)passes[idx].fromDate=urlDates.from;
+  if(urlDates.to)passes[idx].toDate=urlDates.to;
+  try{
+    localStorage.setItem("chandanAllPassesList",JSON.stringify(passes));
+    localStorage.setItem("chandanActivePassIdx",idx);
+  }catch(e){}
+}
+
+function $(i){return document.getElementById(i)}
+
+function getTargetQrUrl(passObj){
+  var base=(LIVE_URL&&LIVE_URL.trim())?LIVE_URL.trim():"https://dtcgovpassdtc.github.io/dtcgovpass.delhi.gov.com/";
+  base=base.split("?")[0].split("#")[0];
+  var p=passObj||passes[idx]||passes[0]||DEFAULT_PASS;
+  var f=(p&&p.fromDate?p.fromDate:"").trim();
+  var t=(p&&p.toDate?p.toDate:"").trim();
+  var qs=[];
+  if(f)qs.push("from="+encodeURIComponent(f));
+  if(t)qs.push("to="+encodeURIComponent(t));
+  return qs.length?(base+"?"+qs.join("&")):base;
+}
+
+function renderQr(passObj){
   var box=$("qrcode");
   if(!box)return;
-  var url=getTargetQrUrl();
+  var url=getTargetQrUrl(passObj);
   box.innerHTML="";
   if(typeof QRCode==="function"){
     try{
@@ -174,8 +205,8 @@ function loadSetup(v){
   $("inName").value=p.name||DEFAULT_PASS.name;
   $("inPass").value=p.passNo||DEFAULT_PASS.passNo;
   $("inMob").value=p.mobile||DEFAULT_PASS.mobile;
-  $("inFrom").value=p.fromDate||DEFAULT_PASS.fromDate;
-  $("inTo").value=p.toDate||DEFAULT_PASS.toDate;
+  $("inFrom").value=p.fromDate||"";
+  $("inTo").value=p.toDate||"";
   draft={
     photo:p.photo||DEFAULT_PHOTO,
     watermark:p.watermark||DEFAULT_WATERMARK,
@@ -300,7 +331,7 @@ function handleSubmit(){
   setPassPhotoSrc(a.photo||DEFAULT_PHOTO);
   setPassSignSrc(a.sign||DEFAULT_SIGN);
   applyWatermarkStyle(a.watermark||DEFAULT_WATERMARK);
-  renderQr();
+  renderQr(a);
   $("upSec").style.display=$("loginSec").style.display="none";
   $("passSec").style.display="block";
   checkMode();
@@ -329,7 +360,7 @@ window.addEventListener("DOMContentLoaded",function(){
   <div class="fg"><label>Select Pass</label><select id="setupSel" onchange="onSetupChg(this.value)"></select></div>
   <div class="fg"><label>Change / Enter Name <span>*</span></label><input id="inName" value="CHANDAN"></div>
   <div class="r2"><div><label>Pass No. <span>*</span></label><input id="inPass" value="7502072642635"></div><div><label>Mobile <span>*</span></label><input type="tel" id="inMob" value="7982186510" maxlength="10"></div></div>
-  <div class="r2"><div><label>Valid From <span>*</span></label><input id="inFrom" value="05/07/2026"></div><div><label>Valid To <span>*</span></label><input id="inTo" value="04/12/2026"></div></div>
+  <div class="r2"><div><label>Valid From <span>*</span></label><input id="inFrom" placeholder="DD/MM/YYYY"></div><div><label>Valid To <span>*</span></label><input id="inTo" placeholder="DD/MM/YYYY"></div></div>
   <div class="fg"><label>1. Upload / Change Photo</label><input type="file" id="fPhoto" accept="image/*" onchange="readCompress(event,'photo',450,.78)"></div>
   <div class="fg"><label>2. Upload / Change Watermark</label><input type="file" id="fWm" accept="image/*" onchange="readCompress(event,'watermark',600,.65)"></div>
   <div class="fg"><label>3. Upload / Change Signature</label><input type="file" id="fSign" accept="image/*" onchange="readCompress(event,'sign',350,.75)"><div class="hint" id="keepHint" style="display:none">(Sirf name/date badalni ho to photo/watermark/sign dubara na chunein)</div></div>
@@ -360,7 +391,7 @@ window.addEventListener("DOMContentLoaded",function(){
         <div class="un" id="dName">CHANDAN</div>
         <div class="pt">Student All route AC/Non AC</div>
         <div class="pn">Bus Pass No. <span class="png" id="dPass">7502072642635</span></div>
-        <div class="val">Valid from <span id="dFrom">05/07/2026</span> to <span id="dTo">04/12/2026</span></div>
+        <div class="val">Valid from <span id="dFrom"></span> to <span id="dTo"></span></div>
         <div class="bot"><div class="bl"><img id="cSign" class="sg" alt="Signature"></div><div class="br"><div id="qrcode"></div></div></div>
       </div>
     </div>
