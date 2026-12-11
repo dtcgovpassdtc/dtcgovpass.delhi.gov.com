@@ -4,169 +4,137 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>E-Bus Pass</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+var cap="",taps=0,passes=JSON.parse(localStorage.getItem("chandanAllPassesList")||"[]"),idx=parseInt(localStorage.getItem("chandanActivePassIdx")||"0",10),draft={photo:"",watermark:"",sign:""};
+if(!passes.length){var old=JSON.parse(localStorage.getItem("chandanSavedPassImages")||"null");if(old&&old.photo){passes.push({name:"CHANDAN",passNo:"7502072642635",mobile:"7982186510",fromDate:old.fromDate||"05/07/2026",toDate:old.toDate||"04/12/2026",photo:old.photo,watermark:old.watermark||"",sign:old.sign});localStorage.setItem("chandanAllPassesList",JSON.stringify(passes));}}
+function $(i){return document.getElementById(i)}
+function checkMode(){
+  var isDesk=window.innerWidth>=720||navigator.userAgent.indexOf("Mobile")===-1;
+  document.body.classList.toggle("desk-mode",isDesk);
+  if($("ftYr"))$("ftYr").innerText=isDesk?"2026":"2024";
+  if($("passSec")&&$("passSec").style.display==="block"){
+    $("navTitle").innerText=isDesk?"E- bus pass":"E-Bus Pass";
+  }
+}
+window.addEventListener("resize",checkMode);
+function readCompress(e,k,w,q){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(v){var m=new Image();m.onload=function(){var c=document.createElement("canvas"),iw=m.width,ih=m.height;if(iw>w){ih=Math.round(ih*w/iw);iw=w}c.width=iw;c.height=ih;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,iw,ih);x.drawImage(m,0,0,iw,ih);draft[k]=c.toDataURL("image/jpeg",q)};m.src=v.target.result};r.readAsDataURL(f)}
+function toggleMenu(){$("sideMenu").classList.toggle("open");$("menuBackdrop").classList.toggle("open")}
+function fillSel(){var s=$("setupSel"),l=$("loginSel");s.innerHTML="";l.innerHTML="";passes.forEach(function(p,i){s.add(new Option(p.name+" ("+p.passNo+")",i,i===idx,i===idx));l.add(new Option(p.name+" ("+p.passNo+")",i,i===idx,i===idx))});s.add(new Option("+ Add New Extra Pass","NEW",!passes.length,!passes.length));$("loginProfBox").style.display=passes.length>1?"block":"none"}
+function loadSetup(v){$("fPhoto").value=$("fWm").value=$("fSign").value="";$("upErr").style.display="none";if(v==="NEW"||!passes.length){$("setupTitle").innerText="Add New Extra Pass";$("inName").value=$("inPass").value=$("inMob").value="";$("inFrom").value="05/07/2026";$("inTo").value="04/12/2026";draft={photo:"",watermark:"",sign:""};$("keepHint").style.display="none"}else{var p=passes[+v];$("setupTitle").innerText="Change Name / Photo / Dates";$("inName").value=p.name;$("inPass").value=p.passNo;$("inMob").value=p.mobile;$("inFrom").value=p.fromDate;$("inTo").value=p.toDate;draft={photo:p.photo,watermark:p.watermark||"",sign:p.sign};$("keepHint").style.display="block"}}
+function onSetupChg(v){if(v!=="NEW"){idx=+v;localStorage.setItem("chandanActivePassIdx",idx)}loadSetup(v)}
+function onLoginChg(v){idx=+v;localStorage.setItem("chandanActivePassIdx",idx);var p=passes[idx];if(p){$("lPass").value=p.passNo;$("lMob").value="";$("lErr").style.display="none"}}
+function openEdit(){fillSel();if(passes.length){$("setupSel").value=idx;loadSetup(""+idx);$("cancelBtn").style.display="block"}else loadSetup("NEW");$("loginSec").style.display=$("passSec").style.display="none";$("upSec").style.display="block"}
+function goHome(){if($("sideMenu").classList.contains("open"))toggleMenu();if(passes.length){fillSel();var p=passes[idx]||passes[0];$("lPass").value=p.passNo;$("lCap").value="";$("lErr").style.display="none";genCap();$("navTitle").innerText="Home";$("upSec").style.display=$("passSec").style.display="none";$("loginSec").style.display="block"}else openEdit()}
+function saveAll(){var n=$("inName").value.trim(),p=$("inPass").value.trim(),m=$("inMob").value.trim(),f=$("inFrom").value.trim(),t=$("inTo").value.trim();if(!n||!p||!m||!f||!t||!draft.photo||!draft.sign){$("upErr").style.display="block";return}$("upErr").style.display="none";var sv=$("setupSel").value,obj={name:n,passNo:p,mobile:m,fromDate:f,toDate:t,photo:draft.photo,watermark:draft.watermark||"",sign:draft.sign};if(sv==="NEW"||!passes.length){passes.push(obj);idx=passes.length-1}else{idx=+sv;passes[idx]=obj}try{localStorage.setItem("chandanAllPassesList",JSON.stringify(passes));localStorage.setItem("chandanActivePassIdx",idx);goHome()}catch(e){alert("Storage full! Chhoti photo chunein.")}}
+function secret(){if(++taps>=3){taps=0;openEdit()}setTimeout(function(){taps=0},1500)}
+function genCap(){var c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";cap="";for(var i=0;i<6;i++)cap+=c[Math.floor(Math.random()*c.length)];$("capTxt").innerText=cap}
+function applyWatermarkStyle(wmSrc){
+  var el=$("wmBox");
+  if(wmSrc){
+    el.style.backgroundImage="url('"+wmSrc+"')";
+    el.style.backgroundSize="cover";
+    el.style.backgroundRepeat="no-repeat";
+    el.style.backgroundPosition="center";
+    el.style.opacity="0.45";
+    el.style.mixBlendMode="multiply";
+  }else{
+    el.style.backgroundImage='url("data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'95\' height=\'56\' viewBox=\'0 0 95 56\'><g transform=\'rotate(-28 47 28)\' opacity=\'0.28\'><path d=\'M12 28 L18 23 L24 28 L18 33 Z M16 28 L22 23 L28 28 L22 33 Z\' fill=\'none\' stroke=\'%23999\' stroke-width=\'1.1\'/><text x=\'33\' y=\'33\' fill=\'%23999\' font-family=\'Georgia,serif\' font-weight=\'bold\' font-size=\'14\' letter-spacing=\'1\'>DTC</text></g></svg>")';
+    el.style.backgroundSize="95px 56px";
+    el.style.backgroundRepeat="repeat";
+    el.style.backgroundPosition="0 0";
+    el.style.opacity="1";
+    el.style.mixBlendMode="normal";
+  }
+}
+function handleSubmit(){
+  var a=passes[idx]||passes[0];if(!a)return;
+  var p=$("lPass").value.trim(),m=$("lMob").value.trim(),c=$("lCap").value.trim();
+  if(p!==a.passNo||m!==a.mobile||c!==cap){$("lErr").innerText="Galat Pass Number, Mobile ya Captcha!";$("lErr").style.display="block";return}
+  $("lErr").style.display="none";
+  $("dName").innerText=a.name;$("dPass").innerText=a.passNo;$("dFrom").innerText=a.fromDate;$("dTo").innerText=a.toDate;
+  $("cPhoto").src=a.photo;$("cSign").src=a.sign;
+  applyWatermarkStyle(a.watermark||"");
+  $("qrcode").innerHTML="";new QRCode($("qrcode"),{text:location.href,width:78,height:78});
+  $("upSec").style.display=$("loginSec").style.display="none";$("passSec").style.display="block";checkMode()
+}
+window.addEventListener("DOMContentLoaded",function(){checkMode();genCap();fillSel();if(passes.length)goHome();else loadSetup("NEW")});
+</script>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#d9f3f2;display:flex;flex-direction:column;min-height:100vh}
 .nav{background:#fff;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #b2dfdb;user-select:none}
-.nav-l{color:#e57373;font-size:22px;font-weight:bold;cursor:pointer}.nav-t{color:#00897b;font-family:Georgia,serif;font-weight:bold;font-size:21px;cursor:pointer}.nav-r{font-size:22px;font-weight:bold;cursor:pointer;padding:0 6px}
+.nav-l{color:#e57373;font-size:22px;font-weight:bold;cursor:pointer}.nav-t{color:#00897b;font-family:Georgia,serif;font-weight:bold;font-size:21px;cursor:pointer}.nav-r{font-size:22px;font-weight:bold;cursor:pointer}
 .bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20}.bg.open{display:block}
 .side{position:fixed;top:0;left:-260px;width:250px;height:100%;background:#fff;z-index:21;padding:14px 18px;transition:.25s}.side.open{left:0}
 .side-h{display:flex;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid #eee;font-weight:bold}
 .side-i{padding:12px 2px;font-size:12.5px;font-weight:bold;border-bottom:1px solid #f5f5f5;cursor:pointer}
-.dot-menu{display:none;position:fixed;top:52px;right:12px;width:230px;background:#fff;border:1px solid #cfd8dc;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.15);z-index:22;overflow:hidden}
-.dot-menu.open{display:block}
-.dot-i{padding:12px 14px;font-size:12.5px;font-weight:bold;border-bottom:1px solid #f2f2f2;cursor:pointer;color:#222}
-.dot-i:last-child{border-bottom:none}
-.box{flex:1;padding:14px 20px;max-width:420px;width:100%;margin:0 auto}
+.box{flex:1;padding:14px 20px;max-width:400px;width:100%;margin:0 auto}
 .title{text-align:center;color:#00897b;font-family:Georgia,serif;font-size:22px;font-weight:bold;text-decoration:underline;margin:4px 0 14px;padding-bottom:10px;border-bottom:1px solid #80cbc4}
 .fg{margin-bottom:12px}.r2{display:flex;gap:10px;margin-bottom:12px}.r2>div{flex:1}
 label{display:block;font-weight:bold;font-size:13.5px;margin-bottom:5px}label span{color:#e53935}
-input,select{width:100%;padding:10px;border:1px solid #cfd8dc;border-radius:5px;font-size:14px;background:#fff}input.grey{background:#e6e6e6;color:#222;font-weight:bold}
-.wm-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.wm-st{font-size:12px;color:#37474f;font-weight:bold;margin-top:4px}
-.cap-r{display:flex;align-items:center;gap:24px;margin-bottom:14px;padding-left:6px}.cap-b{background:transparent;border:none;padding:6px 4px;margin-right:4px;font-size:24px;font-weight:700;letter-spacing:1.2px;color:#111;user-select:none}
-.ref{background:transparent;border:none;padding:0;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-.ref svg{width:32px;height:32px;display:block}
+input,select{width:100%;padding:10px;border:1px solid #cfd8dc;border-radius:5px;font-size:14px;background:#fff}input.grey{background:#e6e6e6}
+.cap-r{display:flex;align-items:center;gap:12px;margin-bottom:14px}.cap-b{background:#fff;padding:9px 24px;font-size:24px;font-weight:700;letter-spacing:1.5px}
+.ref{background:#4caf50;color:#fff;border:none;border-radius:50%;width:36px;height:36px;font-size:20px;cursor:pointer}
 .btn{width:100%;border:none;padding:13px;font-size:15px;font-weight:bold;border-radius:5px;cursor:pointer;color:#fff;margin-top:6px}
-.btn-sm{width:auto;padding:7px 11px;font-size:12px;margin-top:6px;background:#00695c}
-.btn-rst{background:#546e7a}
 .b-org{background:#ec6a52}.b-grn{background:#00897b}.b-gry{background:#607d8b;display:none}
-.err{color:#d32f2f;font-size:13px;font-weight:bold;margin-top:8px;text-align:center;display:none}
-#passSec{display:none;flex:1;padding:16px 8px 34px;text-align:center}
-.outer-frame{max-width:392px;width:100%;margin:0 auto;background:#fff;padding:14px;border:1px solid #d5e5e4;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-.card{position:relative;width:100%;background:#fff;border-radius:0;box-shadow:none;overflow:hidden;border:1px solid #e2e2e2;padding-top:18px;padding-bottom:16px}
+.err{color:#d32f2f;font-size:13px;font-weight:bold;margin-top:8px;text-align:center;display:none}.hint{font-size:11.5px;color:#444;margin-top:3px}
+#passSec{display:none;flex:1;padding:14px 10px 24px;text-align:center}
+.outer-frame{max-width:350px;margin:0 auto}
+.card{position:relative;width:100%;background:#fff;border-radius:3px;box-shadow:0 3px 12px rgba(0,0,0,.14);overflow:hidden;border:1px solid #dcdcdc;padding-top:15px}
 .wm{position:absolute;inset:0;pointer-events:none;z-index:10}
-.cc{position:relative;z-index:2}.ct{color:#00897b;font-size:21px;font-weight:bold;text-decoration:underline;text-underline-offset:3px;padding-bottom:10px;border-bottom:1px solid #ececec;margin-bottom:14px}
-.ph{width:176px;height:196px;object-fit:cover;border:1px solid #ccc;margin:0 auto 12px;display:none}
-.un{font-size:19.5px;font-weight:800;text-transform:uppercase;margin:5px 0}
-.pt{font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;font-stretch:expanded;font-size:14.5px;font-weight:900;letter-spacing:0.45px;-webkit-text-stroke:0.35px #111;margin:5px 0 10px}
-.pn{font-size:18.5px;font-weight:800;letter-spacing:0.2px;-webkit-text-stroke:0.3px #111;margin:10px 0}@keyframes blk{50%{opacity:.25}}.png{color:#2e7d32;font-size:inherit;font-weight:800;-webkit-text-stroke:0;animation:blk 1.5s infinite}
-.val{color:#d32f2f;font-size:17px;font-weight:bold;margin:8px 0 24px}
-.bot{display:flex;border-top:1px solid #dcdcdc;background:#fff;min-height:126px;margin-bottom:6px}
-.bl{flex:1;border-right:1px solid #dcdcdc;padding:12px 14px;display:flex;align-items:center;justify-content:flex-start}.br{flex:1;padding:10px 14px;display:flex;justify-content:flex-end;align-items:center}
-.qr-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:4px;background:#fff}
-#qrcode{display:inline-flex;align-items:center;justify-content:center;width:96px;height:96px;background:#fff}
-#qrcode canvas,#qrcode img{display:block;width:96px;height:96px}
-.sg{width:125px;height:65px;object-fit:contain;mix-blend-mode:multiply;clip-path:inset(0 18% 0 18%);display:none}
+.cc{position:relative;z-index:2}.ct{color:#00897b;font-size:20px;font-weight:bold;text-decoration:underline;text-underline-offset:3px;margin-bottom:12px}
+.ph{width:165px;height:185px;object-fit:cover;border:1px solid #ccc;margin:0 auto 10px;display:block}
+.un{font-size:18.5px;font-weight:bold;text-transform:uppercase;margin:4px 0}.pt{font-size:14px;font-weight:bold;margin:4px 0 8px}
+.pn{font-size:17.5px;font-weight:bold;margin:8px 0}@keyframes blk{50%{opacity:.25}}.png{color:#2e7d32;animation:blk 1.5s infinite}
+.val{color:#d32f2f;font-size:14.5px;font-weight:bold;margin:6px 0 14px}
+.bot{display:flex;border-top:1px solid #dcdcdc;background:#fff;min-height:112px}
+.bl{flex:1;border-right:1px solid #dcdcdc;padding:10px;display:flex;align-items:center}.br{flex:1;padding:10px;display:flex;justify-content:flex-end;align-items:center}
+.sg{width:125px;height:65px;object-fit:contain;mix-blend-mode:multiply;clip-path:inset(0 18% 0 18%)}
 .ft{background:#009688;color:#111;text-align:center;padding:34px 10px 22px;font-size:13.5px;font-weight:bold;margin-top:auto}
 
 body.desk-mode .nav{padding:10px 16px;justify-content:center}
 body.desk-mode .nav-l,body.desk-mode .nav-r{display:none}
 body.desk-mode .nav-t{font-size:16px}
-body.desk-mode #passSec{padding:24px 12px 42px}
-body.desk-mode .outer-frame{max-width:500px;width:100%;background:#fff;padding:16px 16px 22px;border:1px solid #d5e5e4;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-body.desk-mode .card{box-shadow:none;border:1px solid #e2e2e2;border-radius:0;padding-top:18px;padding-bottom:18px}
-body.desk-mode .ct{font-size:20px;padding-bottom:10px;border-bottom:1px solid #ececec;margin-bottom:14px}
-body.desk-mode .ph{width:166px;height:186px;margin:0 auto 12px}
-body.desk-mode .pt{font-size:15px;letter-spacing:0.5px}
-body.desk-mode .pn{font-size:19px}
-body.desk-mode .val{font-size:16.5px;margin:8px 0 26px}
-body.desk-mode .bot{min-height:130px;margin-bottom:8px}
-body.desk-mode .bl{padding:12px 16px}
-body.desk-mode .br{padding:10px 14px}
+body.desk-mode #passSec{padding:22px 12px 32px}
+body.desk-mode .outer-frame{max-width:450px;background:#fff;padding:15px;border:1px solid #d5e5e4;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+body.desk-mode .card{box-shadow:none;border:1px solid #e2e2e2;border-radius:0}
+body.desk-mode .ct{font-size:19px;padding-bottom:10px;border-bottom:1px solid #ececec}
+body.desk-mode .ph{width:155px;height:175px}
 body.desk-mode .ft{padding:38px 10px 24px;font-size:15px}
 </style>
-<script>
-var cap = "";
-function genCap() {
-  var c = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
-  var out = "";
-  for (var i = 0; i < 6; i++) out += c[Math.floor(Math.random() * c.length)];
-  cap = out;
-  var el = document.getElementById("capTxt");
-  if (el) el.innerText = cap;
-  return cap;
-}
-</script>
 </head>
 <body>
-<div class="bg" id="menuBackdrop" onclick="closeOverlays()"></div>
+<div class="bg" id="menuBackdrop" onclick="toggleMenu()"></div>
 <div class="side" id="sideMenu">
-  <div class="side-h"><span>Delhi Transport Corp.</span><span style="color:#e57373;cursor:pointer" onclick="closeOverlays()">&#10005;</span></div>
+  <div class="side-h"><span>Delhi Transport Corp.</span><span style="color:#e57373;cursor:pointer" onclick="toggleMenu()">&#10005;</span></div>
   <div class="side-i" onclick="goHome()">HOME</div>
-  <div class="side-i" style="color:#00897b" onclick="closeOverlays();openEdit('all')">CHANGE NAME / DATES / FILTER</div>
-  <div class="side-i" style="color:#00695c" onclick="closeOverlays();openEdit('phone')">REGISTER PHONE NUMBER</div>
+  <div class="side-i" style="color:#00897b" onclick="toggleMenu();openEdit()">CHANGE PHOTO / NAME / ADD PASS</div>
   <div class="side-i" onclick="goHome()">RE-GENERATE e-PASS</div>
 </div>
-<div class="dot-menu" id="dotMenu">
-  <div class="dot-i" style="color:#00897b" onclick="closeOverlays();openEdit('phone')">REGISTER PHONE NUMBER</div>
-  <div class="dot-i" onclick="closeOverlays();openEdit('all')">CHANGE NAME / DATES / FILTER</div>
-  <div class="dot-i" onclick="goHome()">HOME</div>
-</div>
-<div class="nav"><span class="nav-l" onclick="toggleMenu()">&#9776;</span><span class="nav-t" id="navTitle" onclick="secret()">Home</span><span class="nav-r" onclick="toggleDotMenu()">&#8942;</span></div>
+<div class="nav"><span class="nav-l" onclick="toggleMenu()">&#9776;</span><span class="nav-t" id="navTitle" onclick="secret()">Home</span><span class="nav-r" onclick="toggleMenu()">&#8942;</span></div>
 
-<div class="box" id="upSec" style="display:none">
-  <div class="title" id="setupTitle">Setup Name, Filter & Dates</div>
-  <div class="fg"><label>Select Registered Pass</label><select id="setupSel" onchange="onSetupChg(this.value)"></select></div>
+<div class="box" id="upSec">
+  <div class="title" id="setupTitle">Setup Dates & Photos</div>
+  <div class="fg"><label>Select Pass / Add Extra Pass</label><select id="setupSel" onchange="onSetupChg(this.value)"></select></div>
   <div class="fg"><label>Change / Enter Name <span>*</span></label><input id="inName" value="CHANDAN"></div>
-  <div class="fg">
-    <label>Pass Filter / Category Name <span>*</span></label>
-    <select id="inFilterPreset" onchange="onFilterPresetChg(this.value)" style="margin-bottom:8px">
-      <option value="Student All route AC/Non AC">Student All route AC/Non AC</option>
-      <option value="General All route AC/Non AC">General All route AC/Non AC</option>
-      <option value="Senior Citizen AC/Non AC">Senior Citizen AC/Non AC</option>
-      <option value="custom">Custom Filter Name...</option>
-    </select>
-    <input id="inFilter" value="Student All route AC/Non AC" placeholder="Enter Filter / Pass Type Name">
-  </div>
-  <div class="r2">
-    <div><label>Registered Pass No. <span>*</span></label><input id="inPass" class="grey" value="7502072642635" readonly></div>
-    <div><label>Register Phone Number <span>*</span></label><input type="tel" id="inMob" value="7982186510" maxlength="10" inputmode="numeric" placeholder="10-digit Mobile"></div>
-  </div>
-  <div class="r2">
-    <div><label>Valid From <span>*</span></label><input id="inFrom" value="05/07/2026" placeholder="DD/MM/YYYY"></div>
-    <div><label>Valid To <span>*</span></label><input id="inTo" value="04/12/2026" placeholder="DD/MM/YYYY"></div>
-  </div>
-  <div class="fg">
-    <label>Signature Photo</label>
-    <input type="file" id="inSignFile" accept="image/*" onchange="onSignFileChange(this)">
-    <div class="wm-row">
-      <button type="button" class="btn btn-sm btn-rst" onclick="resetSignPhoto()">Reset Default Sign (sign.jpg)</button>
-    </div>
-    <div class="wm-st" id="signStatus">Default Signature (sign.jpg)</div>
-  </div>
-  <div class="fg">
-    <label>Watermark Photo</label>
-    <input type="file" id="inWmFile" accept="image/*" onchange="onWmFileChange(this)">
-    <div class="wm-row">
-      <button type="button" class="btn btn-sm btn-rst" onclick="resetWatermarkPhoto()">Reset Default Watermark</button>
-    </div>
-    <div class="wm-st" id="wmStatus">Default DTC Watermark</div>
-  </div>
-  <button type="button" class="btn btn-sm" onclick="shiftValidityMonth()">+1 Month Validity</button>
-  <button type="button" class="btn b-grn" onclick="saveAll()">SAVE & GO TO LOGIN</button>
-  <button type="button" class="btn b-gry" id="cancelBtn" onclick="goHome()">Cancel</button>
-  <div class="err" id="upErr">Kripya sabhi details aur 10-digit phone number check karein!</div>
+  <div class="r2"><div><label>Pass No. <span>*</span></label><input id="inPass" value="7502072642635"></div><div><label>Mobile <span>*</span></label><input type="tel" id="inMob" value="7982186510" maxlength="10"></div></div>
+  <div class="r2"><div><label>Valid From <span>*</span></label><input id="inFrom" value="05/07/2026"></div><div><label>Valid To <span>*</span></label><input id="inTo" value="04/12/2026"></div></div>
+  <div class="fg"><label>1. Upload / Change Photo</label><input type="file" id="fPhoto" accept="image/*" onchange="readCompress(event,'photo',450,.78)"></div>
+  <div class="fg"><label>2. Upload / Change Watermark</label><input type="file" id="fWm" accept="image/*" onchange="readCompress(event,'watermark',600,.65)"></div>
+  <div class="fg"><label>3. Upload / Change Signature</label><input type="file" id="fSign" accept="image/*" onchange="readCompress(event,'sign',350,.75)"><div class="hint" id="keepHint" style="display:none">(Sirf name/date badalni ho to photo/watermark/sign dubara na chunein)</div></div>
+  <button class="btn b-grn" onclick="saveAll()">SAVE & GO TO LOGIN</button>
+  <button class="btn b-gry" id="cancelBtn" onclick="goHome()">Cancel</button>
+  <div class="err" id="upErr">Kripya sabhi details aur photo/signature check karein!</div>
 </div>
 
-<div class="box" id="loginSec" style="display:block">
+<div class="box" id="loginSec" style="display:none">
   <div class="title">Get Your e-BusPass</div>
   <div class="fg" id="loginProfBox" style="display:none"><label>Select Pass</label><select id="loginSel" onchange="onLoginChg(this.value)"></select></div>
-  <div class="fg"><label>e-BusPass Number <span>*</span></label><input id="lPass" class="grey" value="7502072642635" readonly></div>
-  <div class="fg"><label>Enter Mobile Number <span>*</span></label><input type="tel" id="lMob" placeholder="Enter Mobile Number" maxlength="10" inputmode="numeric"></div>
+  <div class="fg"><label>e-BusPass Number <span>*</span></label><input id="lPass" class="grey" value="7502072642635"></div>
+  <div class="fg"><label>Enter Mobile Number <span>*</span></label><input type="tel" id="lMob" placeholder="10-digit Mobile Number" maxlength="10"></div>
   <label>Captcha</label>
-  <div class="cap-r">
-    <div class="cap-b" id="capTxt">Te6r6C</div>
-    <button type="button" class="ref" onclick="genCap()" title="Refresh Captcha" aria-label="Refresh Captcha">
-      <svg viewBox="0 0 100 100" aria-hidden="true">
-        <defs>
-          <linearGradient id="passCycleTop" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#a8f952"/>
-            <stop offset="50%" stop-color="#48cc15"/>
-            <stop offset="100%" stop-color="#218a05"/>
-          </linearGradient>
-          <linearGradient id="passCycleBot" x1="100%" y1="100%" x2="0%" y2="0%">
-            <stop offset="0%" stop-color="#a8f952"/>
-            <stop offset="50%" stop-color="#48cc15"/>
-            <stop offset="100%" stop-color="#218a05"/>
-          </linearGradient>
-        </defs>
-        <path d="M22 44 C26 28, 39 18, 56 18 C69 18, 80 24, 87 34 L97 21 L99 59 L61 52 L74 42 C69 36, 63 32, 56 32 C44 32, 33 38, 28 47 Z" fill="url(#passCycleTop)" stroke="#1b6e04" stroke-width="2.4" stroke-linejoin="round"/>
-        <path d="M78 56 C74 72, 61 82, 44 82 C31 82, 20 76, 13 66 L3 79 L1 41 L39 48 L26 58 C31 64, 37 68, 44 68 C56 68, 67 62, 72 53 Z" fill="url(#passCycleBot)" stroke="#1b6e04" stroke-width="2.4" stroke-linejoin="round"/>
-      </svg>
-    </button>
-  </div>
+  <div class="cap-r"><div class="cap-b" id="capTxt">Te6r6C</div><button class="ref" onclick="genCap()">&#8635;</button></div>
   <div class="fg"><input id="lCap" placeholder="Type the captcha Here"></div>
-  <button type="button" class="btn b-org" onclick="handleSubmit()">SUBMIT</button>
+  <button class="btn b-org" onclick="handleSubmit()">SUBMIT</button>
   <div class="err" id="lErr"></div>
 </div>
 
@@ -176,239 +144,16 @@ function genCap() {
       <div class="wm" id="wmBox"></div>
       <div class="cc">
         <div class="ct">DTC And Cluster Bus Pass</div>
-        <img id="cPhoto" class="ph" alt="Pass Photo">
+        <img id="cPhoto" class="ph">
         <div class="un" id="dName">CHANDAN</div>
-        <div class="pt" id="dPassType">Student All route AC/Non AC</div>
+        <div class="pt">Student All route AC/Non AC</div>
         <div class="pn">Bus Pass No. <span class="png" id="dPass">7502072642635</span></div>
         <div class="val">Valid from <span id="dFrom">05/07/2026</span> to <span id="dTo">04/12/2026</span></div>
-        <div class="bot">
-          <div class="bl"><img id="cSign" class="sg" alt="Signature"></div>
-          <div class="br">
-            <a class="qr-link" id="qrLink" href="https://dtcgouvpassdtc.github.io/dtcgouvpass.delhi.gov.com/" target="_blank" rel="noopener noreferrer"><div id="qrcode"></div></a>
-          </div>
-        </div>
+        <div class="bot"><div class="bl"><img id="cSign" class="sg"></div><div class="br"><div id="qrcode"></div></div></div>
       </div>
     </div>
   </div>
 </div>
 <div class="ft">Copyright &copy; - Delhi e-Governance Society <span id="ftYr">2024</span></div>
-
-<script>
-var LIVE_WEBSITE_LINK="https://dtcgouvpassdtc.github.io/dtcgouvpass.delhi.gov.com/";
-var REQUIRED_CAPTCHAS=1;
-var taps=0,capPassed=0;
-var draftWatermark="";
-var draftSign="";
-var DEFAULT_PASS={
-  name:"CHANDAN",
-  passType:"Student All route AC/Non AC",
-  passNo:"7502072642635",
-  mobile:"7982186510",
-  fromDate:"05/07/2026",
-  toDate:"04/12/2026",
-  photo:"photo.jpg",
-  watermark:"",
-  sign:"sign.jpg"
-};
-var passes=[];
-try{passes=JSON.parse(localStorage.getItem("chandanAllPassesList")||"[]");}catch(e){passes=[];}
-if(!Array.isArray(passes)||!passes.length){
-  passes=[Object.assign({},DEFAULT_PASS)];
-  try{localStorage.setItem("chandanAllPassesList",JSON.stringify(passes));}catch(e){}
-}
-var idx=0;
-try{idx=parseInt(localStorage.getItem("chandanActivePassIdx")||"0",10);}catch(e){idx=0;}
-if(isNaN(idx)||idx<0||idx>=passes.length)idx=0;
-
-function $(i){return document.getElementById(i)}
-
-function getLiveWebsiteUrl(){
-  if(LIVE_WEBSITE_LINK&&LIVE_WEBSITE_LINK.trim()){
-    return LIVE_WEBSITE_LINK.trim();
-  }
-  if(window.location&&window.location.protocol&&window.location.protocol.indexOf("http")===0){
-    return window.location.href.split("#")[0].split("?")[0];
-  }
-  return "https://dtcgouvpassdtc.github.io/dtcgouvpass.delhi.gov.com/";
-}
-
-function renderQrCode(){
-  var box=$("qrcode");
-  if(!box)return;
-  var url=getLiveWebsiteUrl();
-  var linkEl=$("qrLink");
-  if(linkEl)linkEl.href=url;
-  box.innerHTML="";
-
-  if(typeof QRCode==="function"){
-    try{
-      new QRCode(box,{
-        text:url,
-        width:96,
-        height:96,
-        colorDark:"#000000",
-        colorLight:"#ffffff",
-        correctLevel:QRCode.CorrectLevel.M
-      });
-      return;
-    }catch(e){}
-  }
-
-  var img=document.createElement("img");
-  img.alt="QR Code";
-  img.width=96;
-  img.height=96;
-  img.src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=4&ecc=M&data="+encodeURIComponent(url);
-  box.appendChild(img);
-}
-
-function checkMode(){
-  var isDesk=window.innerWidth>=720||navigator.userAgent.indexOf("Mobile")===-1;
-  document.body.classList.toggle("desk-mode",isDesk);
-  if($("ftYr"))$("ftYr").innerText=isDesk?"2026":"2024";
-  if($("passSec")&&$("passSec").style.display==="block"){
-    $("navTitle").innerText=isDesk?"E- bus pass":"E-Bus Pass";
-    renderQrCode();
-  }
-}
-window.addEventListener("resize",checkMode);
-
-function closeOverlays(){
-  $("sideMenu").classList.remove("open");
-  $("dotMenu").classList.remove("open");
-  $("menuBackdrop").classList.remove("open");
-}
-
-function toggleMenu(){
-  var willOpen=!$("sideMenu").classList.contains("open");
-  closeOverlays();
-  if(willOpen){
-    $("sideMenu").classList.add("open");
-    $("menuBackdrop").classList.add("open");
-  }
-}
-
-function toggleDotMenu(){
-  var willOpen=!$("dotMenu").classList.contains("open");
-  closeOverlays();
-  if(willOpen){
-    $("dotMenu").classList.add("open");
-    $("menuBackdrop").classList.add("open");
-  }
-}
-
-function fillSel(){
-  var s=$("setupSel"),l=$("loginSel");
-  s.innerHTML="";l.innerHTML="";
-  passes.forEach(function(p,i){
-    s.add(new Option((p.name||DEFAULT_PASS.name)+" ("+(p.passNo||DEFAULT_PASS.passNo)+")",i,i===idx,i===idx));
-    l.add(new Option((p.name||DEFAULT_PASS.name)+" ("+(p.passNo||DEFAULT_PASS.passNo)+")",i,i===idx,i===idx));
-  });
-  $("loginProfBox").style.display=passes.length>1?"block":"none";
-}
-
-function syncFilterPreset(val){
-  var sel=$("inFilterPreset");
-  if(!sel)return;
-  var matched=false;
-  for(var i=0;i<sel.options.length;i++){
-    if(sel.options[i].value===val){
-      sel.value=val;
-      matched=true;
-      break;
-    }
-  }
-  if(!matched)sel.value="custom";
-}
-
-function onFilterPresetChg(val){
-  if(val!=="custom"){
-    $("inFilter").value=val;
-  }
-}
-
-function updateSignStatusLabel(signSrc){
-  if(!$("signStatus"))return;
-  if(signSrc&&signSrc!==DEFAULT_PASS.sign){
-    $("signStatus").innerText="Custom Signature Photo Selected";
-  }else{
-    $("signStatus").innerText="Default Signature (sign.jpg)";
-  }
-}
-
-function onSignFileChange(input){
-  var file=input&&input.files&&input.files[0];
-  if(!file)return;
-  var reader=new FileReader();
-  reader.onload=function(e){
-    draftSign=e.target&&e.target.result?e.target.result:DEFAULT_PASS.sign;
-    updateSignStatusLabel(draftSign);
-  };
-  reader.readAsDataURL(file);
-}
-
-function resetSignPhoto(){
-  draftSign=DEFAULT_PASS.sign;
-  if($("inSignFile"))$("inSignFile").value="";
-  updateSignStatusLabel(draftSign);
-}
-
-function updateWmStatusLabel(wmSrc){
-  if(!$("wmStatus"))return;
-  $("wmStatus").innerText=wmSrc?"Custom Watermark Photo Selected":"Default DTC Watermark";
-}
-
-function onWmFileChange(input){
-  var file=input&&input.files&&input.files[0];
-  if(!file)return;
-  var reader=new FileReader();
-  reader.onload=function(e){
-    draftWatermark=e.target&&e.target.result?e.target.result:"";
-    updateWmStatusLabel(draftWatermark);
-  };
-  reader.readAsDataURL(file);
-}
-
-function resetWatermarkPhoto(){
-  draftWatermark="";
-  if($("inWmFile"))$("inWmFile").value="";
-  updateWmStatusLabel("");
-}
-
-function addOneMonthToDateStr(str){
-  var parts=(str||"").trim().split("/");
-  if(parts.length!==3)return str;
-  var d=parseInt(parts[0],10);
-  var m=parseInt(parts[1],10);
-  var y=parseInt(parts[2],10);
-  if(isNaN(d)||isNaN(m)||isNaN(y))return str;
-  var dt=new Date(y,m-1,d);
-  dt.setMonth(dt.getMonth()+1);
-  var dd=("0"+dt.getDate()).slice(-2);
-  var mm=("0"+(dt.getMonth()+1)).slice(-2);
-  var yyyy=dt.getFullYear();
-  return dd+"/"+mm+"/"+yyyy;
-}
-
-function shiftValidityMonth(){
-  $("inFrom").value=addOneMonthToDateStr($("inFrom").value);
-  $("inTo").value=addOneMonthToDateStr($("inTo").value);
-}
-
-function loadSetup(v){
-  var i=+v;if(isNaN(i)||!passes[i])i=0;
-  var p=passes[i]||DEFAULT_PASS;
-  var flt=p.passType||DEFAULT_PASS.passType;
-  $("upErr").style.display="none";
-  $("inName").value=p.name||DEFAULT_PASS.name;
-  $("inFilter").value=flt;
-  syncFilterPreset(flt);
-  $("inPass").value=p.passNo||DEFAULT_PASS.passNo;
-  $("inMob").value=p.mobile||DEFAULT_PASS.mobile;
-  $("inFrom").value=p.fromDate||DEFAULT_PASS.fromDate;
-  $("inTo").value=p.toDate||DEFAULT_PASS.toDate;
-  draftSign=p.sign||DEFAULT_PASS.sign;
-  if($("inSignFile"))$("inSignFile").value="";
-  updateSignStatusLabel(draftSign);
-  draftWatermark=p.watermark||"";
-  if($("inW
+</body>
+</html>
