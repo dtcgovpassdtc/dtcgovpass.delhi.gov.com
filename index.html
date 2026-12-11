@@ -52,6 +52,7 @@ body.desk-mode .ft{padding:38px 10px 24px;font-size:15px}
 var LIVE_URL="https://dtcgovpassdtc.github.io/dtcgovpass.delhi.gov.com/";
 var DEFAULT_PHOTO="photo.jpg";
 var DEFAULT_SIGN="sign.jpg";
+var DEFAULT_WATERMARK="watermark.jpg";
 var DEFAULT_PASS={
   name:"CHANDAN",
   passNo:"7502072642635",
@@ -59,32 +60,20 @@ var DEFAULT_PASS={
   fromDate:"05/07/2026",
   toDate:"04/12/2026",
   photo:DEFAULT_PHOTO,
-  watermark:"",
+  watermark:DEFAULT_WATERMARK,
   sign:DEFAULT_SIGN
 };
-var cap="",taps=0,passes=[],idx=0,draft={photo:DEFAULT_PHOTO,watermark:"",sign:DEFAULT_SIGN};
+var cap="",taps=0,passes=[Object.assign({},DEFAULT_PASS)],idx=0,draft={photo:DEFAULT_PHOTO,watermark:DEFAULT_WATERMARK,sign:DEFAULT_SIGN};
 
-try{passes=JSON.parse(localStorage.getItem("chandanAllPassesList")||"[]");}catch(e){passes=[];}
-if(!Array.isArray(passes)){passes=[];}
-try{idx=parseInt(localStorage.getItem("chandanActivePassIdx")||"0",10);}catch(e){idx=0;}
-if(isNaN(idx)||idx<0)idx=0;
+try{
+  var savedList=JSON.parse(localStorage.getItem("chandanAllPassesList")||"[]");
+  if(Array.isArray(savedList)&&savedList.length)passes=savedList;
+}catch(e){}
 
-if(!passes.length){
-  var old=null;
-  try{old=JSON.parse(localStorage.getItem("chandanSavedPassImages")||"null");}catch(e){old=null;}
-  passes.push({
-    name:(old&&old.name)||DEFAULT_PASS.name,
-    passNo:(old&&old.passNo)||DEFAULT_PASS.passNo,
-    mobile:(old&&old.mobile)||DEFAULT_PASS.mobile,
-    fromDate:(old&&old.fromDate)||DEFAULT_PASS.fromDate,
-    toDate:(old&&old.toDate)||DEFAULT_PASS.toDate,
-    photo:(old&&old.photo)||DEFAULT_PHOTO,
-    watermark:(old&&old.watermark)||"",
-    sign:(old&&old.sign)||DEFAULT_SIGN
-  });
-  try{localStorage.setItem("chandanAllPassesList",JSON.stringify(passes));}catch(e){}
-}
-if(idx>=passes.length)idx=0;
+try{
+  var savedIdx=parseInt(localStorage.getItem("chandanActivePassIdx")||"0",10);
+  if(!isNaN(savedIdx)&&savedIdx>=0&&savedIdx<passes.length)idx=savedIdx;
+}catch(e){}
 
 function $(i){return document.getElementById(i)}
 
@@ -172,83 +161,61 @@ function fillSel(){
     s.add(new Option(p.name+" ("+p.passNo+")",i,i===idx,i===idx));
     l.add(new Option(p.name+" ("+p.passNo+")",i,i===idx,i===idx));
   });
-  s.add(new Option("+ Add New Extra Pass","NEW",false,false));
   $("loginProfBox").style.display=passes.length>1?"block":"none";
 }
 
 function loadSetup(v){
   $("fPhoto").value=$("fWm").value=$("fSign").value="";
   $("upErr").style.display="none";
-  if(v==="NEW"||!passes.length){
-    $("setupTitle").innerText="Add New Extra Pass";
-    $("inName").value=$("inPass").value=$("inMob").value="";
-    $("inFrom").value="05/07/2026";
-    $("inTo").value="04/12/2026";
-    draft={photo:DEFAULT_PHOTO,watermark:"",sign:DEFAULT_SIGN};
-    $("keepHint").style.display="none";
-  }else{
-    var p=passes[+v]||DEFAULT_PASS;
-    $("setupTitle").innerText="Change Name / Photo / Dates";
-    $("inName").value=p.name;
-    $("inPass").value=p.passNo;
-    $("inMob").value=p.mobile;
-    $("inFrom").value=p.fromDate;
-    $("inTo").value=p.toDate;
-    draft={
-      photo:p.photo||DEFAULT_PHOTO,
-      watermark:p.watermark||"",
-      sign:p.sign||DEFAULT_SIGN
-    };
-    $("keepHint").style.display="block";
-  }
+  var i=+v;
+  if(isNaN(i)||!passes[i])i=0;
+  var p=passes[i]||DEFAULT_PASS;
+  $("setupTitle").innerText="Change Name / Photo / Dates";
+  $("inName").value=p.name||DEFAULT_PASS.name;
+  $("inPass").value=p.passNo||DEFAULT_PASS.passNo;
+  $("inMob").value=p.mobile||DEFAULT_PASS.mobile;
+  $("inFrom").value=p.fromDate||DEFAULT_PASS.fromDate;
+  $("inTo").value=p.toDate||DEFAULT_PASS.toDate;
+  draft={
+    photo:p.photo||DEFAULT_PHOTO,
+    watermark:p.watermark||DEFAULT_WATERMARK,
+    sign:p.sign||DEFAULT_SIGN
+  };
+  $("keepHint").style.display="block";
 }
 
 function onSetupChg(v){
-  if(v!=="NEW"){
-    idx=+v;
-    try{localStorage.setItem("chandanActivePassIdx",idx);}catch(e){}
-  }
-  loadSetup(v);
+  idx=+v;
+  if(isNaN(idx)||idx<0||idx>=passes.length)idx=0;
+  try{localStorage.setItem("chandanActivePassIdx",idx);}catch(e){}
+  loadSetup(idx);
 }
 
 function onLoginChg(v){
   idx=+v;
+  if(isNaN(idx)||idx<0||idx>=passes.length)idx=0;
   try{localStorage.setItem("chandanActivePassIdx",idx);}catch(e){}
-  var p=passes[idx];
-  if(p){
-    $("lPass").value=p.passNo;
-    $("lMob").value="";
-    $("lErr").style.display="none";
-  }
+  var p=passes[idx]||DEFAULT_PASS;
+  $("lPass").value=p.passNo||DEFAULT_PASS.passNo;
+  $("lMob").value="";
+  $("lErr").style.display="none";
 }
 
 function openEdit(){
   fillSel();
-  if(passes.length){
-    $("setupSel").value=idx;
-    loadSetup(""+idx);
-    $("cancelBtn").style.display="block";
-  }else{
-    loadSetup("NEW");
-  }
+  $("setupSel").value=idx;
+  loadSetup(idx);
+  $("cancelBtn").style.display="block";
   $("loginSec").style.display=$("passSec").style.display="none";
   $("upSec").style.display="block";
 }
 
 function goHome(){
   if($("sideMenu").classList.contains("open"))toggleMenu();
-  if(!passes.length){
-    passes.push(Object.assign({},DEFAULT_PASS));
-    idx=0;
-    try{
-      localStorage.setItem("chandanAllPassesList",JSON.stringify(passes));
-      localStorage.setItem("chandanActivePassIdx",0);
-    }catch(e){}
-  }
+  if(!passes.length)passes=[Object.assign({},DEFAULT_PASS)];
   fillSel();
   var p=passes[idx]||passes[0]||DEFAULT_PASS;
-  $("lPass").value=p.passNo;
-  $("lMob").value="";
+  $("lPass").value=p.passNo||DEFAULT_PASS.passNo;
   $("lCap").value="";
   $("lErr").style.display="none";
   genCap();
@@ -259,18 +226,14 @@ function goHome(){
 
 function saveAll(){
   var n=$("inName").value.trim(),p=$("inPass").value.trim(),m=$("inMob").value.trim(),f=$("inFrom").value.trim(),t=$("inTo").value.trim();
-  var ph=draft.photo||DEFAULT_PHOTO,sg=draft.sign||DEFAULT_SIGN;
+  var ph=draft.photo||DEFAULT_PHOTO,sg=draft.sign||DEFAULT_SIGN,wm=draft.watermark||DEFAULT_WATERMARK;
   if(!n||!p||!m||!f||!t||!ph||!sg){$("upErr").style.display="block";return}
   $("upErr").style.display="none";
-  var sv=$("setupSel").value;
-  var obj={name:n,passNo:p,mobile:m,fromDate:f,toDate:t,photo:ph,watermark:draft.watermark||"",sign:sg};
-  if(sv==="NEW"||!passes.length){
-    passes.push(obj);
-    idx=passes.length-1;
-  }else{
-    idx=+sv;
-    passes[idx]=obj;
-  }
+  var sv=parseInt($("setupSel").value,10);
+  if(isNaN(sv)||sv<0)sv=idx;
+  var obj={name:n,passNo:p,mobile:m,fromDate:f,toDate:t,photo:ph,watermark:wm,sign:sg};
+  passes[sv]=obj;
+  idx=sv;
   try{
     localStorage.setItem("chandanAllPassesList",JSON.stringify(passes));
     localStorage.setItem("chandanActivePassIdx",idx);
@@ -289,22 +252,35 @@ function genCap(){
   if($("capTxt"))$("capTxt").innerText=cap;
 }
 
+function setDefaultDtcSvgWatermark(el){
+  el.style.backgroundImage='url("data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'95\' height=\'56\' viewBox=\'0 0 95 56\'><g transform=\'rotate(-28 47 28)\' opacity=\'0.28\'><path d=\'M12 28 L18 23 L24 28 L18 33 Z M16 28 L22 23 L28 28 L22 33 Z\' fill=\'none\' stroke=\'%23999\' stroke-width=\'1.1\'/><text x=\'33\' y=\'33\' fill=\'%23999\' font-family=\'Georgia,serif\' font-weight=\'bold\' font-size=\'14\' letter-spacing=\'1\'>DTC</text></g></svg>")';
+  el.style.backgroundSize="95px 56px";
+  el.style.backgroundRepeat="repeat";
+  el.style.backgroundPosition="0 0";
+  el.style.opacity="1";
+  el.style.mixBlendMode="normal";
+}
+
 function applyWatermarkStyle(wmSrc){
   var el=$("wmBox");
-  if(wmSrc){
-    el.style.backgroundImage="url('"+wmSrc+"')";
-    el.style.backgroundSize="cover";
-    el.style.backgroundRepeat="no-repeat";
-    el.style.backgroundPosition="center";
-    el.style.opacity="0.45";
-    el.style.mixBlendMode="multiply";
+  if(!el)return;
+  var targetSrc=wmSrc||DEFAULT_WATERMARK;
+  if(targetSrc){
+    var probe=new Image();
+    probe.onload=function(){
+      el.style.backgroundImage="url('"+targetSrc+"')";
+      el.style.backgroundSize="cover";
+      el.style.backgroundRepeat="no-repeat";
+      el.style.backgroundPosition="center";
+      el.style.opacity="0.45";
+      el.style.mixBlendMode="multiply";
+    };
+    probe.onerror=function(){
+      setDefaultDtcSvgWatermark(el);
+    };
+    probe.src=targetSrc;
   }else{
-    el.style.backgroundImage='url("data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'95\' height=\'56\' viewBox=\'0 0 95 56\'><g transform=\'rotate(-28 47 28)\' opacity=\'0.28\'><path d=\'M12 28 L18 23 L24 28 L18 33 Z M16 28 L22 23 L28 28 L22 33 Z\' fill=\'none\' stroke=\'%23999\' stroke-width=\'1.1\'/><text x=\'33\' y=\'33\' fill=\'%23999\' font-family=\'Georgia,serif\' font-weight=\'bold\' font-size=\'14\' letter-spacing=\'1\'>DTC</text></g></svg>")';
-    el.style.backgroundSize="95px 56px";
-    el.style.backgroundRepeat="repeat";
-    el.style.backgroundPosition="0 0";
-    el.style.opacity="1";
-    el.style.mixBlendMode="normal";
+    setDefaultDtcSvgWatermark(el);
   }
 }
 
@@ -323,7 +299,7 @@ function handleSubmit(){
   $("dTo").innerText=a.toDate;
   setPassPhotoSrc(a.photo||DEFAULT_PHOTO);
   setPassSignSrc(a.sign||DEFAULT_SIGN);
-  applyWatermarkStyle(a.watermark||"");
+  applyWatermarkStyle(a.watermark||DEFAULT_WATERMARK);
   renderQr();
   $("upSec").style.display=$("loginSec").style.display="none";
   $("passSec").style.display="block";
@@ -343,14 +319,14 @@ window.addEventListener("DOMContentLoaded",function(){
 <div class="side" id="sideMenu">
   <div class="side-h"><span>Delhi Transport Corp.</span><span style="color:#e57373;cursor:pointer" onclick="toggleMenu()">&#10005;</span></div>
   <div class="side-i" onclick="goHome()">HOME</div>
-  <div class="side-i" style="color:#00897b" onclick="toggleMenu();openEdit()">CHANGE PHOTO / NAME / ADD PASS</div>
+  <div class="side-i" style="color:#00897b" onclick="toggleMenu();openEdit()">CHANGE PHOTO / NAME</div>
   <div class="side-i" onclick="goHome()">RE-GENERATE e-PASS</div>
 </div>
 <div class="nav"><span class="nav-l" onclick="toggleMenu()">&#9776;</span><span class="nav-t" id="navTitle" onclick="secret()">Home</span><span class="nav-r" onclick="toggleMenu()">&#8942;</span></div>
 
 <div class="box" id="upSec" style="display:none">
   <div class="title" id="setupTitle">Setup Dates & Photos</div>
-  <div class="fg"><label>Select Pass / Add Extra Pass</label><select id="setupSel" onchange="onSetupChg(this.value)"></select></div>
+  <div class="fg"><label>Select Pass</label><select id="setupSel" onchange="onSetupChg(this.value)"></select></div>
   <div class="fg"><label>Change / Enter Name <span>*</span></label><input id="inName" value="CHANDAN"></div>
   <div class="r2"><div><label>Pass No. <span>*</span></label><input id="inPass" value="7502072642635"></div><div><label>Mobile <span>*</span></label><input type="tel" id="inMob" value="7982186510" maxlength="10"></div></div>
   <div class="r2"><div><label>Valid From <span>*</span></label><input id="inFrom" value="05/07/2026"></div><div><label>Valid To <span>*</span></label><input id="inTo" value="04/12/2026"></div></div>
