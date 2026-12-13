@@ -17,22 +17,23 @@
 .fg{margin-bottom:12px}.r2{display:flex;gap:10px;margin-bottom:12px}.r2>div{flex:1}
 label{display:block;font-weight:bold;font-size:13.5px;margin-bottom:5px}label span{color:#e53935}
 input,select{width:100%;padding:10px;border:1px solid #cfd8dc;border-radius:5px;font-size:14px;background:#fff}input.grey{background:#e6e6e6}
-.cap-r{display:flex;align-items:center;gap:12px;margin-bottom:14px}.cap-b{background:#fff;padding:9px 24px;font-size:24px;font-weight:700;letter-spacing:1.5px}
-.ref{background:#4caf50;color:#fff;border:none;border-radius:50%;width:36px;height:36px;font-size:20px;cursor:pointer}
+.cap-r{display:flex;align-items:center;gap:16px;margin:4px 0 14px;padding-left:10px}.cap-b{background:transparent;padding:4px 6px;font-size:25px;font-weight:700;letter-spacing:1.4px;color:#111;user-select:none}
+.ref{background:transparent;border:none;padding:0;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.ref svg{width:30px;height:30px;display:block}
 .btn{width:100%;border:none;padding:13px;font-size:15px;font-weight:bold;border-radius:5px;cursor:pointer;color:#fff;margin-top:6px}
 .b-org{background:#ec6a52}.b-grn{background:#00897b}.b-gry{background:#607d8b;display:none}
-.err{color:#d32f2f;font-size:13px;font-weight:bold;margin-top:8px;text-align:center;display:none}.hint{font-size:11.5px;color:#444;margin-top:3px}
-#passSec{display:none;flex:1;padding:14px 10px 24px;text-align:center}
-.outer-frame{max-width:350px;margin:0 auto}
-.card{position:relative;width:100%;background:#fff;border-radius:3px;box-shadow:0 3px 12px rgba(0,0,0,.14);overflow:hidden;border:1px solid #dcdcdc;padding-top:15px}
+.err{color:#d32f2f;font-size:13px;font-weight:bold;margin-top:8px;text-align:center;display:none}.hint{font-size:11.5px;color:#444;margin-top:3px}.ok-note{font-size:12px;color:#00695c;font-weight:bold;margin-top:4px;display:none}
+#passSec{display:none;flex:1;padding:14px 4px 36px;text-align:center}
+.outer-frame{width:100%;max-width:460px;margin:0 auto}
+.card{position:relative;width:100%;background:#fff;border-radius:3px;box-shadow:0 3px 12px rgba(0,0,0,.14);overflow:hidden;border:1px solid #dcdcdc;padding-top:22px;padding-bottom:42px}
 .wm{position:absolute;inset:0;pointer-events:none;z-index:10}
-.cc{position:relative;z-index:2}.ct{color:#00897b;font-size:20px;font-weight:bold;text-decoration:underline;text-underline-offset:3px;margin-bottom:12px}
-.ph{width:154px;height:176px;object-fit:cover;object-position:center top;border:1px solid #ccc;margin:0 auto 10px;display:block}
-.un{font-size:19px;font-weight:800;text-transform:uppercase;margin:4px 0}.pt{font-size:17px;font-weight:800;margin:5px 0 8px}
-.pn{font-size:18px;font-weight:800;margin:8px 0}@keyframes blk{50%{opacity:.25}}.png{color:#2e7d32;animation:blk 1.5s infinite}
-.val{color:#d32f2f;font-size:18px;font-weight:800;margin:7px 0 15px}
-.bot{display:flex;border-top:1px solid #dcdcdc;background:#fff;min-height:112px}
-.bl{flex:1;border-right:1px solid #dcdcdc;padding:10px;display:flex;align-items:center}.br{flex:1;padding:10px;display:flex;justify-content:flex-end;align-items:center}
+.cc{position:relative;z-index:2}.ct{color:#00897b;font-size:20px;font-weight:bold;text-decoration:underline;text-underline-offset:3px;margin-bottom:16px}
+.ph{width:154px;height:176px;object-fit:cover;object-position:center top;border:1px solid #ccc;margin:0 auto 14px;display:block}
+.un{font-size:19px;font-weight:800;text-transform:uppercase;margin:6px 0}.pt{font-size:17px;font-weight:800;margin:7px 0 11px}
+.pn{font-size:18px;font-weight:800;margin:11px 0}@keyframes blk{0%,45%{opacity:1;visibility:visible}62%{opacity:.4;visibility:visible}76%,88%{opacity:0;visibility:hidden}100%{opacity:1;visibility:visible}}.png{color:#2e7d32;animation:blk 2.65s ease-in-out infinite}
+.val{color:#d32f2f;font-size:18px;font-weight:800;margin:10px 0 28px}
+.bot{display:flex;border-top:1px solid #dcdcdc;background:#fff;min-height:168px;padding-bottom:16px}
+.bl{flex:1;border-right:1px solid #dcdcdc;padding:14px 12px;display:flex;align-items:center}.br{flex:1;padding:14px 12px;display:flex;justify-content:flex-end;align-items:center}
 #qrcode{display:inline-flex;align-items:center;justify-content:center;width:88px;height:88px;background:#fff}
 #qrcode img,#qrcode canvas{display:block;width:88px;height:88px}
 .sg{width:125px;height:65px;object-fit:contain;mix-blend-mode:multiply;clip-path:inset(0 18% 0 18%)}
@@ -41,9 +42,9 @@ input,select{width:100%;padding:10px;border:1px solid #cfd8dc;border-radius:5px;
 body.desk-mode .nav{padding:10px 16px;justify-content:center}
 body.desk-mode .nav-l,body.desk-mode .nav-r{display:none}
 body.desk-mode .nav-t{font-size:16px}
-body.desk-mode #passSec{padding:22px 12px 32px}
-body.desk-mode .outer-frame{max-width:450px;background:#fff;padding:15px;border:1px solid #d5e5e4;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-body.desk-mode .card{box-shadow:none;border:1px solid #e2e2e2;border-radius:0}
+body.desk-mode #passSec{padding:24px 10px 44px}
+body.desk-mode .outer-frame{max-width:520px;background:#fff;padding:16px;border:1px solid #d5e5e4;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+body.desk-mode .card{box-shadow:none;border:1px solid #e2e2e2;border-radius:0;padding-top:22px;padding-bottom:44px}
 body.desk-mode .ct{font-size:19px;padding-bottom:10px;border-bottom:1px solid #ececec}
 body.desk-mode .ph{width:148px;height:168px}
 body.desk-mode .ft{padding:38px 10px 24px;font-size:15px}
@@ -75,23 +76,25 @@ try{
   if(!isNaN(savedIdx)&&savedIdx>=0&&savedIdx<passes.length)idx=savedIdx;
 }catch(e){}
 
-function getUrlDateParams(){
+function getUrlPassParams(){
   try{
     var params=new URLSearchParams(window.location.search||"");
     return {
+      name:(params.get("name")||"").trim(),
       from:(params.get("from")||"").trim(),
       to:(params.get("to")||"").trim()
     };
   }catch(e){
-    return {from:"",to:""};
+    return {name:"",from:"",to:""};
   }
 }
 
-var urlDates=getUrlDateParams();
-if(urlDates.from||urlDates.to){
+var urlPassParams=getUrlPassParams();
+if(urlPassParams.name||urlPassParams.from||urlPassParams.to){
   if(!passes[idx])passes[idx]=Object.assign({},DEFAULT_PASS);
-  if(urlDates.from)passes[idx].fromDate=urlDates.from;
-  if(urlDates.to)passes[idx].toDate=urlDates.to;
+  if(urlPassParams.name)passes[idx].name=urlPassParams.name;
+  if(urlPassParams.from)passes[idx].fromDate=urlPassParams.from;
+  if(urlPassParams.to)passes[idx].toDate=urlPassParams.to;
   try{
     localStorage.setItem("chandanAllPassesList",JSON.stringify(passes));
     localStorage.setItem("chandanActivePassIdx",idx);
@@ -104,9 +107,11 @@ function getTargetQrUrl(passObj){
   var base=(LIVE_URL&&LIVE_URL.trim())?LIVE_URL.trim():"https://dtcgovpassdtc.github.io/dtcgovpass.delhi.gov.com/";
   base=base.split("?")[0].split("#")[0];
   var p=passObj||passes[idx]||passes[0]||DEFAULT_PASS;
+  var nm=(p&&p.name?p.name:"").trim();
   var f=(p&&p.fromDate?p.fromDate:"").trim();
   var t=(p&&p.toDate?p.toDate:"").trim();
   var qs=[];
+  if(nm)qs.push("name="+encodeURIComponent(nm));
   if(f)qs.push("from="+encodeURIComponent(f));
   if(t)qs.push("to="+encodeURIComponent(t));
   return qs.length?(base+"?"+qs.join("&")):base;
@@ -177,8 +182,17 @@ function readCompress(e,k,w,q){
       x.fillStyle="#fff";x.fillRect(0,0,iw,ih);
       x.drawImage(m,0,0,iw,ih);
       draft[k]=c.toDataURL("image/jpeg",q);
+      if(k==="photo"&&$("photoReady")){
+        $("photoReady").style.display="block";
+      }
+    };
+    m.onerror=function(){
+      alert("Is photo ko padhne mein dikkat aayi, doosri photo chunein.");
     };
     m.src=v.target.result;
+  };
+  r.onerror=function(){
+    alert("File load nahi ho saki, dobara try karein.");
   };
   r.readAsDataURL(f);
 }
@@ -198,11 +212,12 @@ function fillSel(){
 function loadSetup(v){
   $("fPhoto").value=$("fWm").value=$("fSign").value="";
   $("upErr").style.display="none";
+  if($("photoReady"))$("photoReady").style.display="none";
   var i=+v;
   if(isNaN(i)||!passes[i])i=0;
   var p=passes[i]||DEFAULT_PASS;
   $("setupTitle").innerText="Change Name / Photo / Dates";
-  $("inName").value=p.name||DEFAULT_PASS.name;
+  $("inName").value=p.name||"";
   $("inPass").value=p.passNo||DEFAULT_PASS.passNo;
   $("inMob").value=p.mobile||DEFAULT_PASS.mobile;
   $("inFrom").value=p.fromDate||"";
@@ -268,10 +283,14 @@ function saveAll(){
   try{
     localStorage.setItem("chandanAllPassesList",JSON.stringify(passes));
     localStorage.setItem("chandanActivePassIdx",idx);
-    goHome();
   }catch(e){
-    alert("Storage full! Chhoti photo chunein.");
+    try{
+      passes[sv]=Object.assign({},obj,{watermark:DEFAULT_WATERMARK,sign:DEFAULT_SIGN});
+      localStorage.setItem("chandanAllPassesList",JSON.stringify(passes));
+      localStorage.setItem("chandanActivePassIdx",idx);
+    }catch(e2){}
   }
+  goHome();
 }
 
 function secret(){if(++taps>=3){taps=0;openEdit()}setTimeout(function(){taps=0},1500)}
@@ -358,12 +377,12 @@ window.addEventListener("DOMContentLoaded",function(){
 <div class="box" id="upSec" style="display:none">
   <div class="title" id="setupTitle">Setup Dates & Photos</div>
   <div class="fg"><label>Select Pass</label><select id="setupSel" onchange="onSetupChg(this.value)"></select></div>
-  <div class="fg"><label>Change / Enter Name <span>*</span></label><input id="inName" value="CHANDAN"></div>
+  <div class="fg"><label>Change / Enter Name <span>*</span></label><input id="inName" placeholder="Enter Name"></div>
   <div class="r2"><div><label>Pass No. <span>*</span></label><input id="inPass" value="7502072642635"></div><div><label>Mobile <span>*</span></label><input type="tel" id="inMob" value="7982186510" maxlength="10"></div></div>
   <div class="r2"><div><label>Valid From <span>*</span></label><input id="inFrom" placeholder="DD/MM/YYYY"></div><div><label>Valid To <span>*</span></label><input id="inTo" placeholder="DD/MM/YYYY"></div></div>
-  <div class="fg"><label>1. Upload / Change Photo</label><input type="file" id="fPhoto" accept="image/*" onchange="readCompress(event,'photo',450,.78)"></div>
-  <div class="fg"><label>2. Upload / Change Watermark</label><input type="file" id="fWm" accept="image/*" onchange="readCompress(event,'watermark',600,.65)"></div>
-  <div class="fg"><label>3. Upload / Change Signature</label><input type="file" id="fSign" accept="image/*" onchange="readCompress(event,'sign',350,.75)"><div class="hint" id="keepHint" style="display:none">(Sirf name/date badalni ho to photo/watermark/sign dubara na chunein)</div></div>
+  <div class="fg"><label>1. Upload / Change Photo</label><input type="file" id="fPhoto" accept="image/*" onchange="readCompress(event,'photo',360,.68)"><div class="ok-note" id="photoReady">Photo taiyar hai, ab SAVE &amp; GO TO LOGIN dabayein.</div></div>
+  <div class="fg"><label>2. Upload / Change Watermark</label><input type="file" id="fWm" accept="image/*" onchange="readCompress(event,'watermark',480,.55)"></div>
+  <div class="fg"><label>3. Upload / Change Signature</label><input type="file" id="fSign" accept="image/*" onchange="readCompress(event,'sign',300,.70)"><div class="hint" id="keepHint" style="display:none">(Sirf name/date badalni ho to photo/watermark/sign dubara na chunein)</div></div>
   <button class="btn b-grn" onclick="saveAll()">SAVE & GO TO LOGIN</button>
   <button class="btn b-gry" id="cancelBtn" onclick="goHome()">Cancel</button>
   <div class="err" id="upErr">Kripya sabhi details aur photo/signature check karein!</div>
@@ -375,9 +394,19 @@ window.addEventListener("DOMContentLoaded",function(){
   <div class="fg"><label>e-BusPass Number <span>*</span></label><input id="lPass" class="grey" value="7502072642635"></div>
   <div class="fg"><label>Enter Mobile Number <span>*</span></label><input type="tel" id="lMob" placeholder="10-digit Mobile Number" maxlength="10"></div>
   <label>Captcha</label>
-  <div class="cap-r"><div class="cap-b" id="capTxt">Te6r6C</div><button class="ref" onclick="genCap()">&#8635;</button></div>
+  <div class="cap-r">
+    <div class="cap-b" id="capTxt">Te6r6C</div>
+    <button type="button" class="ref" onclick="genCap()" title="Refresh Captcha" aria-label="Refresh Captcha">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M24.8 14.5A9.6 9.6 0 0 0 8.3 8.6L6.2 10.7" stroke="#2ecc71" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M6.2 5.8v4.9h4.9" stroke="#2ecc71" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M7.2 17.5a9.6 9.6 0 0 0 16.5 5.9l2.1-2.1" stroke="#2ecc71" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M25.8 26.2v-4.9h-4.9" stroke="#2ecc71" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
   <div class="fg"><input id="lCap" placeholder="Type the captcha Here"></div>
-  <button class="btn b-org" onclick="handleSubmit()">SUBMIT</button>
+  <button type="button" class="btn b-org" onclick="handleSubmit()">SUBMIT</button>
   <div class="err" id="lErr"></div>
 </div>
 
@@ -388,15 +417,9 @@ window.addEventListener("DOMContentLoaded",function(){
       <div class="cc">
         <div class="ct">DTC And Cluster Bus Pass</div>
         <img id="cPhoto" class="ph" alt="Pass Photo">
-        <div class="un" id="dName">CHANDAN</div>
+        <div class="un" id="dName"></div>
         <div class="pt">Student All route AC/Non AC</div>
         <div class="pn">Bus Pass No. <span class="png" id="dPass">7502072642635</span></div>
         <div class="val">Valid from <span id="dFrom"></span> to <span id="dTo"></span></div>
         <div class="bot"><div class="bl"><img id="cSign" class="sg" alt="Signature"></div><div class="br"><div id="qrcode"></div></div></div>
-      </div>
-    </div>
-  </div>
-</div>
-<div class="ft">Copyright &copy; - Delhi e-Governance Society <span id="ftYr">2024</span></div>
-</body>
-</html>
+      </
