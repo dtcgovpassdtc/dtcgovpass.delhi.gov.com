@@ -37,7 +37,7 @@ input,select{width:100%;padding:10px;border:1px solid #cfd8dc;border-radius:5px;
 #qrcode{display:inline-flex;align-items:center;justify-content:center;width:88px;height:88px;background:#fff}
 #qrcode img,#qrcode canvas{display:block;width:88px;height:88px}
 .sg{width:125px;height:65px;object-fit:contain;mix-blend-mode:multiply;clip-path:inset(0 18% 0 18%)}
-.ft,body.desk-mode .ft{display:block!important;visibility:visible!important;background:#009688;color:#111;text-align:center;padding:34px 10px 22px;font-size:13.5px;font-weight:bold;margin-top:auto}
+.ft,body.desk-mode .ft{display:block!important;visibility:visible!important;opacity:1!important;position:relative;z-index:30;width:100%;background:#009688;color:#111;text-align:center;padding:24px 10px 22px;font-size:13.5px;font-weight:bold;margin-top:auto}
 
 body.desk-mode .nav{padding:10px 16px;justify-content:center}
 body.desk-mode .nav-l,body.desk-mode .nav-r{display:none}
@@ -47,6 +47,7 @@ body.desk-mode .outer-frame{max-width:520px;background:#fff;padding:16px;border:
 body.desk-mode .card{box-shadow:none;border:1px solid #e2e2e2;border-radius:0;padding-top:22px;padding-bottom:44px}
 body.desk-mode .ct{font-size:19px;padding-bottom:10px;border-bottom:1px solid #ececec}
 body.desk-mode .ph{width:148px;height:168px}
+body.desk-mode .ft{padding:28px 10px 24px;font-size:15px}
 </style>
 <script>
 var LIVE_URL="https://dtcgovpassdtc.github.io/dtcgovpass.delhi.gov.com/";
@@ -420,5 +421,4 @@ window.addEventListener("DOMContentLoaded",function(){
         <div class="pt">Student All route AC/Non AC</div>
         <div class="pn">Bus Pass No. <span class="png" id="dPass">7502072642635</span></div>
         <div class="val">Valid from <span id="dFrom"></span> to <span id="dTo"></span></div>
-        <div class="bot"><div class="bl"><img id="cSign" class="sg" alt="Signature"></div><div class="br"><div id="qrcode"></div></div></div>
-      </
+        <div class="bot"><div cl
