@@ -7,22 +7,22 @@
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#d9f3f2;display:flex;flex-direction:column;min-height:100vh}
 .nav{background:#fff;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #b2dfdb;user-select:none}
-.nav-l{color:#e57373;font-size:22px;font-weight:bold;cursor:pointer}.nav-t{color:#00897b;font-family:Georgia,serif;font-weight:bold;font-size:21px;cursor:pointer}.nav-r{font-size:22px;font-weight:bold;cursor:pointer}
+.nav-l{color:#e57373;font-size:22px;font-weight:bold;cursor:pointer}.nav-t{color:#00897b;font-family:Georgia,serif;font-weight:bold;font-size:20px;cursor:pointer}.nav-r{font-size:22px;font-weight:bold;cursor:pointer}
 .bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20}.bg.open{display:block}
 .side{position:fixed;top:0;left:-260px;width:250px;height:100%;background:#fff;z-index:21;padding:14px 18px;transition:.25s}.side.open{left:0}
 .side-h{display:flex;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid #eee;font-weight:bold}
 .side-i{padding:12px 2px;font-size:12.5px;font-weight:bold;border-bottom:1px solid #f5f5f5;cursor:pointer}
-.box{flex:1;padding:14px 20px;max-width:400px;width:100%;margin:0 auto}
-.title{text-align:center;color:#00897b;font-family:Georgia,serif;font-size:22px;font-weight:bold;text-decoration:underline;margin:4px 0 14px;padding-bottom:10px;border-bottom:1px solid #80cbc4}
-.fg{margin-bottom:12px}.r2{display:flex;gap:10px;margin-bottom:12px}.r2>div{flex:1}
-label{display:block;font-weight:bold;font-size:13.5px;margin-bottom:5px}label span{color:#e53935}
-input,select{width:100%;padding:10px;border:1px solid #cfd8dc;border-radius:5px;font-size:14px;background:#fff}input.grey{background:#e6e6e6}
-.cap-r{display:flex;align-items:center;gap:12px;margin-bottom:14px}.cap-b{background:#fff;padding:9px 24px;font-size:24px;font-weight:700;letter-spacing:1.5px}
-.ref{background:#4caf50;color:#fff;border:none;border-radius:50%;width:36px;height:36px;font-size:20px;cursor:pointer}
-.btn{width:100%;border:none;padding:13px;font-size:15px;font-weight:bold;border-radius:5px;cursor:pointer;color:#fff;margin-top:6px}
+.box{flex:1;min-height:calc(100vh - 205px);padding:16px 20px 28px;max-width:400px;width:100%;margin:0 auto;display:flex;flex-direction:column}
+.title{text-align:center;color:#00897b;font-family:Georgia,serif;font-size:21px;font-weight:bold;text-decoration:underline;margin:4px 0 18px;padding-bottom:10px;border-bottom:1px solid #80cbc4}
+.fg{margin-bottom:15px}.r2{display:flex;gap:10px;margin-bottom:15px}.r2>div{flex:1}
+label{display:block;font-weight:bold;font-size:13.5px;margin-bottom:6px}label span{color:#e53935}
+input,select{width:100%;padding:10px;border:1px solid #cfd8dc;border-radius:4px;font-size:14px;background:#fff}input.grey{background:#e6e6e6}
+.cap-r{display:flex;align-items:center;gap:16px;margin-bottom:16px}.cap-b{background:#fff;padding:9px 24px;font-size:23px;font-weight:700;letter-spacing:1.4px;border-radius:3px}
+.ref{background:#2e8b37;color:#fff;border:none;border-radius:50%;width:36px;height:36px;font-size:20px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.btn{width:100%;border:none;padding:12px;font-size:14.5px;font-weight:bold;border-radius:4px;cursor:pointer;color:#fff;margin-top:10px}
 .btn-sm{width:auto;padding:7px 11px;font-size:12px;margin-top:6px;background:#00695c}
 .b-org{background:#ec6a52}.b-grn{background:#00897b}.b-gry{background:#607d8b;display:none}
-.err{color:#d32f2f;font-size:13px;font-weight:bold;margin-top:8px;text-align:center;display:none}.hint{font-size:11.5px;color:#444;margin-top:3px}
+.err{color:#d32f2f;font-size:13px;font-weight:bold;margin-top:10px;text-align:center;display:none}.hint{font-size:11.5px;color:#444;margin-top:4px}
 #passSec{display:none;flex:1;padding:14px 10px 24px;text-align:center}
 .outer-frame{max-width:350px;margin:0 auto}
 .card{position:relative;width:100%;background:#fff;border-radius:3px;box-shadow:0 3px 12px rgba(0,0,0,.14);overflow:hidden;border:1px solid #dcdcdc;padding-top:15px}
@@ -37,7 +37,7 @@ input,select{width:100%;padding:10px;border:1px solid #cfd8dc;border-radius:5px;
 #qrcode{display:inline-flex;align-items:center;justify-content:center;width:88px;height:88px;background:#fff}
 #qrcode img,#qrcode canvas{display:block;width:88px;height:88px}
 .sg{width:125px;height:65px;object-fit:contain;mix-blend-mode:multiply;clip-path:inset(0 18% 0 18%)}
-.ft{background:#009688;color:#111;text-align:center;padding:34px 10px 22px;font-size:13.5px;font-weight:bold;margin-top:auto}
+.ft{background:#009688;color:#111;text-align:center;min-height:125px;padding:46px 12px 32px;font-size:13.5px;font-weight:bold;margin-top:auto;display:flex;align-items:center;justify-content:center}
 
 body.desk-mode .nav{padding:10px 16px;justify-content:center}
 body.desk-mode .nav-l,body.desk-mode .nav-r{display:none}
@@ -47,7 +47,7 @@ body.desk-mode .outer-frame{max-width:450px;background:#fff;padding:15px;border:
 body.desk-mode .card{box-shadow:none;border:1px solid #e2e2e2;border-radius:0}
 body.desk-mode .ct{font-size:19px;padding-bottom:10px;border-bottom:1px solid #ececec}
 body.desk-mode .ph{width:176px;height:204px}
-body.desk-mode .ft{padding:38px 10px 24px;font-size:15px}
+body.desk-mode .ft{min-height:130px;padding:42px 12px 28px;font-size:15px}
 </style>
 <script>
 var LIVE_URL="https://dtcgovpassdtc.github.io/dtcgovpass.delhi.gov.com/";
@@ -376,7 +376,7 @@ window.addEventListener("DOMContentLoaded",function(){
   <div class="fg"><label>e-BusPass Number <span>*</span></label><input id="lPass" class="grey" value="7502072642635"></div>
   <div class="fg"><label>Enter Mobile Number <span>*</span></label><input type="tel" id="lMob" placeholder="10-digit Mobile Number" maxlength="10"></div>
   <label>Captcha</label>
-  <div class="cap-r"><div class="cap-b" id="capTxt">Te6r6C</div><button class="ref" onclick="genCap()">&#8635;</button></div>
+  <div class="cap-r"><div class="cap-b" id="capTxt">Te6r6C</div><button class="ref" onclick="genCap()">&#8634;</button></div>
   <div class="fg"><input id="lCap" placeholder="Type the captcha Here"></div>
   <button class="btn b-org" onclick="handleSubmit()">SUBMIT</button>
   <div class="err" id="lErr"></div>
